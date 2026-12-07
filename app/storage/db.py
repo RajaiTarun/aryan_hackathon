@@ -6,7 +6,7 @@ import sqlite3
 from importlib import resources
 from pathlib import Path
 
-SCHEMA_VERSION = "2"
+SCHEMA_VERSION = "4"
 
 
 def connect(path: str | Path) -> sqlite3.Connection:
@@ -27,3 +27,22 @@ def schema_sql() -> str:
 
 def create_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(schema_sql())
+
+
+class transaction:
+    """``with transaction(conn):`` runs BEGIN IMMEDIATE ... COMMIT, rolling back on error.
+
+    IMMEDIATE takes the write lock up front so stock checks and decrements cannot interleave
+    with another writer.
+    """
+
+    def __init__(self, conn: sqlite3.Connection):
+        self._conn = conn
+
+    def __enter__(self) -> sqlite3.Connection:
+        self._conn.execute("BEGIN IMMEDIATE")
+        return self._conn
+
+    def __exit__(self, exc_type, exc, tb) -> bool:
+        self._conn.execute("ROLLBACK" if exc_type else "COMMIT")
+        return False

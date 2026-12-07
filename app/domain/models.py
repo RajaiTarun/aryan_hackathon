@@ -130,3 +130,97 @@ class ResolveResult(Frozen):
     suggested_sku_id: str | None = None   # a hint to confirm, never to auto-add
     assumed_line: str | None = None       # e.g. "Parachute Coconut Oil" when only brand was said
     requested_pack: str | None = None     # normalised pack the speaker asked for
+
+
+# --------------------------------------------------------------------------- cart / orders (Step 3)
+
+
+class CartLine(Frozen):
+    sku_id: str
+    display_name: str
+    quantity: int
+    unit_price_paise: int
+    line_total_paise: int
+
+
+class Cart(Frozen):
+    draft_id: str | None
+    version: int
+    lines: list[CartLine]
+    total_paise: int
+
+
+class EditOutcome(str, Enum):
+    APPLIED = "applied"
+    REJECTED = "rejected"      # infeasible (stock/MOQ/quantity); cart unchanged
+    NO_CHANGE = "no_change"
+
+
+class EditResult(Frozen):
+    outcome: EditOutcome
+    cart: Cart
+    quote: Quote | None = None
+    reason: str = ""
+
+
+class SummaryStatus(str, Enum):
+    READY = "ready"            # summary created and is now playing
+    EMPTY_CART = "empty_cart"
+    INFEASIBLE = "infeasible"  # some line no longer feasible; fix before summarising
+
+
+class SummaryResult(Frozen):
+    status: SummaryStatus
+    utterance_id: str | None = None
+    generation: int | None = None
+    cart_version: int | None = None
+    lines: list[CartLine] = []
+    total_paise: int = 0
+    problems: list[Quote] = []
+
+
+class PlaybackOutcome(str, Enum):
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+
+
+class PlaybackResult(Frozen):
+    outcome: PlaybackOutcome
+    reason: str = ""
+
+
+class ConfirmOutcome(str, Enum):
+    COMMITTED = "committed"
+    ALREADY_COMMITTED = "already_committed"      # idempotent retry; no new order
+    NO_SUMMARY = "no_summary"
+    SUMMARY_NOT_FINISHED = "summary_not_finished"  # early "yes" during playback
+    SUMMARY_INVALIDATED = "summary_invalidated"    # cancelled, superseded or stale
+    STOCK_CHANGED = "stock_changed"
+    PRICE_CHANGED = "price_changed"
+
+
+class OrderLineRecord(Frozen):
+    sku_id: str
+    product: str
+    quantity: int
+    unit_price_paise: int
+    line_total_paise: int
+
+
+class OrderRecord(Frozen):
+    """Structured order as sent to the (simulated) distributor integration."""
+
+    order_id: str
+    idempotency_key: str
+    retailer_id: str
+    distributor_id: str
+    status: str
+    total_paise: int
+    confirmed_at: str
+    lines: list[OrderLineRecord]
+
+
+class ConfirmResult(Frozen):
+    outcome: ConfirmOutcome
+    order: OrderRecord | None = None
+    reason: str = ""

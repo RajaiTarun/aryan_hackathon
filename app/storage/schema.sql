@@ -116,3 +116,71 @@ CREATE TABLE audit_events (
     detail     TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX ix_audit_session ON audit_events(session_id, event_id);
+
+-- Draft carts and orders (Step 3). Every applied edit bumps the draft version and
+-- supersedes any outstanding summary; confirmation binds to one finished summary.
+CREATE TABLE drafts (
+    draft_id   TEXT PRIMARY KEY,
+    session_id TEXT NOT NULL REFERENCES sessions(session_id),
+    version    INTEGER NOT NULL DEFAULT 0 CHECK (version >= 0),
+    status     TEXT NOT NULL CHECK (status IN ('open', 'committed', 'abandoned')),
+    updated_at TEXT NOT NULL
+);
+CREATE UNIQUE INDEX ux_drafts_one_open_per_session ON drafts(session_id) WHERE status = 'open';
+
+CREATE TABLE draft_lines (
+    draft_id TEXT NOT NULL REFERENCES drafts(draft_id),
+    sku_id   TEXT NOT NULL REFERENCES products(sku_id),
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    position INTEGER NOT NULL,
+    PRIMARY KEY (draft_id, sku_id)
+);
+
+CREATE TABLE summaries (
+    utterance_id  TEXT PRIMARY KEY,
+    session_id    TEXT NOT NULL REFERENCES sessions(session_id),
+    draft_id      TEXT NOT NULL REFERENCES drafts(draft_id),
+    cart_version  INTEGER NOT NULL,
+    generation    INTEGER NOT NULL,
+    lines_json    TEXT NOT NULL,      -- [{sku_id, quantity, unit_price_paise, line_total_paise}]
+    total_paise   INTEGER NOT NULL CHECK (total_paise >= 0),
+    status        TEXT NOT NULL CHECK (status IN ('playing', 'finished', 'cancelled', 'superseded')),
+    created_at    TEXT NOT NULL,
+    finished_at   TEXT,
+    UNIQUE (session_id, generation)
+);
+
+CREATE TABLE orders (
+    order_id              TEXT PRIMARY KEY,
+    idempotency_key       TEXT NOT NULL UNIQUE,
+    session_id            TEXT NOT NULL REFERENCES sessions(session_id),
+    retailer_id           TEXT NOT NULL REFERENCES retailers(retailer_id),
+    distributor_id        TEXT NOT NULL REFERENCES distributors(distributor_id),
+    draft_id              TEXT NOT NULL UNIQUE REFERENCES drafts(draft_id),
+    cart_version          INTEGER NOT NULL,
+    summary_utterance_id  TEXT NOT NULL REFERENCES summaries(utterance_id),
+    total_paise           INTEGER NOT NULL CHECK (total_paise > 0),
+    status                TEXT NOT NULL CHECK (status IN ('captured')),
+    assent_text           TEXT NOT NULL,
+    confirmed_at          TEXT NOT NULL
+);
+CREATE INDEX ix_orders_retailer ON orders(retailer_id, confirmed_at);
+
+CREATE TABLE order_lines (
+    order_id         TEXT NOT NULL REFERENCES orders(order_id),
+    sku_id           TEXT NOT NULL REFERENCES products(sku_id),
+    quantity         INTEGER NOT NULL CHECK (quantity > 0),
+    unit_price_paise INTEGER NOT NULL CHECK (unit_price_paise > 0),
+    line_total_paise INTEGER NOT NULL CHECK (line_total_paise > 0),
+    PRIMARY KEY (order_id, sku_id)
+);
+
+-- Transactional outbox for the simulated distributor integration: written in the same
+-- transaction as the order, so the exported record can never disagree with the order.
+CREATE TABLE distributor_outbox (
+    order_id       TEXT PRIMARY KEY REFERENCES orders(order_id),
+    distributor_id TEXT NOT NULL REFERENCES distributors(distributor_id),
+    payload_json   TEXT NOT NULL,
+    created_at     TEXT NOT NULL,
+    exported_at    TEXT
+);
