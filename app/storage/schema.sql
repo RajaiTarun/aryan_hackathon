@@ -100,6 +100,7 @@ CREATE TABLE sessions (
     identity_verified INTEGER NOT NULL DEFAULT 0 CHECK (identity_verified IN (0, 1)),
     state             TEXT NOT NULL,
     outcome           TEXT,
+    callback_id       TEXT REFERENCES callbacks(callback_id),  -- set when fulfilling an agreed callback
     created_at        TEXT NOT NULL,
     closed_at         TEXT,
     CHECK (role != 'retailer' OR retailer_id IS NOT NULL),
@@ -183,4 +184,48 @@ CREATE TABLE distributor_outbox (
     payload_json   TEXT NOT NULL,
     created_at     TEXT NOT NULL,
     exported_at    TEXT
+);
+
+-- Call outcomes (Step 4). Timestamps are IST ISO-8601 from the simulation clock.
+CREATE TABLE callbacks (
+    callback_id          TEXT PRIMARY KEY,
+    retailer_id          TEXT NOT NULL REFERENCES retailers(retailer_id),
+    source_session_id    TEXT NOT NULL REFERENCES sessions(session_id),
+    scheduled_at         TEXT NOT NULL,
+    note                 TEXT NOT NULL DEFAULT '',
+    status               TEXT NOT NULL CHECK (status IN ('pending', 'completed', 'cancelled', 'superseded')),
+    created_at           TEXT NOT NULL,
+    fulfilled_session_id TEXT REFERENCES sessions(session_id)
+);
+CREATE UNIQUE INDEX ux_callbacks_one_pending ON callbacks(retailer_id) WHERE status = 'pending';
+
+CREATE TABLE complaints (
+    complaint_id     TEXT PRIMARY KEY,                -- simulated ticket, e.g. CMP-0001
+    retailer_id      TEXT NOT NULL REFERENCES retailers(retailer_id),
+    session_id       TEXT NOT NULL REFERENCES sessions(session_id),
+    category         TEXT NOT NULL,
+    description      TEXT NOT NULL,
+    related_order_id TEXT REFERENCES orders(order_id),
+    status           TEXT NOT NULL CHECK (status IN ('open', 'resolved')),
+    created_at       TEXT NOT NULL
+);
+
+CREATE TABLE escalations (
+    escalation_id TEXT PRIMARY KEY,                   -- simulated ticket, e.g. ESC-0001
+    retailer_id   TEXT NOT NULL REFERENCES retailers(retailer_id),
+    session_id    TEXT NOT NULL REFERENCES sessions(session_id),
+    reason        TEXT NOT NULL,
+    summary       TEXT NOT NULL,
+    status        TEXT NOT NULL CHECK (status IN ('open', 'closed')),
+    created_at    TEXT NOT NULL
+);
+
+CREATE TABLE insights (
+    insight_id  INTEGER PRIMARY KEY AUTOINCREMENT,
+    retailer_id TEXT NOT NULL REFERENCES retailers(retailer_id),
+    session_id  TEXT NOT NULL REFERENCES sessions(session_id),
+    kind        TEXT NOT NULL,
+    sku_id      TEXT REFERENCES products(sku_id),
+    text        TEXT NOT NULL,
+    created_at  TEXT NOT NULL
 );

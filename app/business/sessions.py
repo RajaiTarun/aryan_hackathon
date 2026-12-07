@@ -18,6 +18,12 @@ from app.domain.models import Mode, SessionContext
 OUTBOUND_START_STATE = "greeting"
 INBOUND_START_STATE = "ask_intent"
 
+# Non-order outcomes are first-class results (plan V5 §1).
+SESSION_OUTCOMES = frozenset({
+    "order_captured", "callback_scheduled", "refused", "no_order", "complaint_recorded",
+    "escalated", "do_not_call", "wrong_party", "no_answer", "failed", "completed",
+})
+
 
 def audit(conn: sqlite3.Connection, clock: SimClock, session_id: str | None, kind: str,
           action: str, detail: str = "") -> None:
@@ -44,28 +50,44 @@ class SessionManager:
         return row
 
     def _insert(self, *, mode: Mode, role: str, retailer_id: str | None, distributor_id: str | None,
-                language: str, verified: bool, state: str) -> SessionContext:
+                language: str, verified: bool, state: str,
+                callback_id: str | None = None) -> SessionContext:
         session_id = self._new_id()
         self._conn.execute(
             "INSERT INTO sessions (session_id, mode, role, retailer_id, distributor_id, language, "
-            "identity_verified, state, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+            "identity_verified, state, callback_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
             (session_id, mode, role, retailer_id, distributor_id, language, int(verified), state,
-             self._clock.iso()))
+             callback_id, self._clock.iso()))
         audit(self._conn, self._clock, session_id, "session_started", mode,
-              f"role={role}")
+              f"role={role}" + (f" callback={callback_id}" if callback_id else ""))
         return self.get(session_id)
 
-    def start_outbound(self, contact_id: str) -> SessionContext:
-        """Begin a simulated outbound call. Identity is unverified until name confirmation."""
+    def start_outbound(self, contact_id: str, *, callback_id: str | None = None) -> SessionContext:
+        """Begin a simulated outbound call. Identity is unverified until name confirmation.
+
+        Low-level: enforces only the hard do-not-call rule. Application code must start
+        outbound calls through ``Scheduler.start_call`` so eligibility is always checked.
+        """
         row = self._retailer_by_contact(contact_id)
         if row["do_not_call"]:
             audit(self._conn, self._clock, None, "call_blocked", "start_outbound",
                   f"do_not_call retailer={row['retailer_id']}")
             raise CallNotPermitted("retailer has asked not to be called")
-        return self._insert(mode="outbound_sales", role="retailer", retailer_id=row["retailer_id"],
-                            distributor_id=row["distributor_id"],
-                            language=row["preferred_language"], verified=False,
-                            state=OUTBOUND_START_STATE)
+        if callback_id is not None:
+            pending = self._conn.execute(
+                "SELECT 1 FROM callbacks WHERE callback_id = ? AND retailer_id = ? AND status = 'pending'",
+                (callback_id, row["retailer_id"])).fetchone()
+            if pending is None:
+                raise CallNotPermitted("no pending callback with that id for this retailer")
+        ctx = self._insert(mode="outbound_sales", role="retailer", retailer_id=row["retailer_id"],
+                           distributor_id=row["distributor_id"],
+                           language=row["preferred_language"], verified=False,
+                           state=OUTBOUND_START_STATE, callback_id=callback_id)
+        if callback_id is not None:
+            self._conn.execute(
+                "UPDATE callbacks SET status = 'completed', fulfilled_session_id = ? WHERE callback_id = ?",
+                (ctx.session_id, callback_id))
+        return ctx
 
     def start_inbound(self, account_token: str) -> SessionContext:
         """Retailer-initiated call via simulated authenticated account (not production auth).
@@ -124,6 +146,8 @@ class SessionManager:
                            (language, session_id))
 
     def close(self, session_id: str, outcome: str) -> None:
+        if outcome not in SESSION_OUTCOMES:
+            raise ValueError(f"unknown session outcome {outcome!r}")
         self._require_open(session_id)
         self._conn.execute(
             "UPDATE sessions SET state = 'closed', outcome = ?, closed_at = ? WHERE session_id = ?",

@@ -23,6 +23,13 @@ uv pip install -p .venv -e ".[dev]"
 
 Re-running the import is the reset: it rebuilds simulated stock and all state from the workbook.
 
+## Call plan
+
+```bash
+# Ranked AI queue, human queue, waiting and blocked retailers at a simulated time
+.venv/bin/python scripts/call_plan.py --at 2026-11-20T17:00 --languages Hindi
+```
+
 ## Tests
 
 ```bash
@@ -36,7 +43,7 @@ Re-running the import is the reset: it rebuilds simulated stock and all state fr
 | 1 | Repo, workbook profile assertions, validated SQLite import | Done |
 | 2 | Catalogue/SKU resolution, mapped stock, pricing, session scoping | Done |
 | 3 | Cart, versioned summary, playback-gated confirmation, order commit, distributor outbox | Done |
-| 4 | Scheduling, eligibility, callbacks | Next |
-| 5 | Statistical recommendation policy | Planned |
+| 4 | Scheduling, eligibility, callbacks, complaint/escalation/insight/DNC outcomes | Done |
+| 5 | Statistical recommendation policy | Next |
 | 6 | Text conversation controller (LLM interface) | Planned |
 | 7 | Voice adapters (RTX laptop) | Planned |
