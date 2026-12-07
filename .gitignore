@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Generated data and runtime state
+data/*.db
+data/*.db-*
+*.sqlite
+*.sqlite3
+
+# Models, audio and large artifacts (never commit)
+models/
+*.gguf
+*.bin
+*.safetensors
+*.onnx
+*.wav
+*.mp3
+*.webm
+
+# Secrets
+.env
+.env.*
+*.key
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Office lock files
+~$*

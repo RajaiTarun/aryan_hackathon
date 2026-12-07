@@ -1,0 +1,460 @@
+{
+  "workbook": "Marico_Synthetic_Data.xlsx",
+  "sha256": "ae0c07a92988e2ae51c3e1792f7b5ed82dc6b5b965ec9ff8fab3a63274e167b7",
+  "checks": [
+    {
+      "group": "counts",
+      "name": "Retailer_Master rows",
+      "expected": 100,
+      "actual": 100,
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "name": "Product_Master rows",
+      "expected": 20,
+      "actual": 20,
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "name": "Purchase_History rows",
+      "expected": 1000,
+      "actual": 1000,
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "name": "Distributor_Inventory rows",
+      "expected": 200,
+      "actual": 200,
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "name": "Retailer_Preferences rows",
+      "expected": 100,
+      "actual": 100,
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "name": "Call_Scenarios rows",
+      "expected": 19,
+      "actual": 19,
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "name": "README entries",
+      "expected": 9,
+      "actual": 9,
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "name": "brands",
+      "expected": 5,
+      "actual": 5,
+      "ok": true
+    },
+    {
+      "group": "structure",
+      "name": "distributors",
+      "expected": 10,
+      "actual": 10,
+      "ok": true
+    },
+    {
+      "group": "structure",
+      "name": "retailers per distributor",
+      "expected": "{10}",
+      "actual": "{10}",
+      "ok": true
+    },
+    {
+      "group": "structure",
+      "name": "distinct SKUs per retailer",
+      "expected": "{10}",
+      "actual": "{10}",
+      "ok": true
+    },
+    {
+      "group": "structure",
+      "name": "distinct synthetic contact IDs",
+      "expected": 100,
+      "actual": 100,
+      "ok": true
+    },
+    {
+      "group": "structure",
+      "name": "MOQ values",
+      "expected": "{1}",
+      "actual": "{1}",
+      "ok": true
+    },
+    {
+      "group": "structure",
+      "name": "inventory covers every distributor x SKU",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "group": "inventory",
+      "name": "status counts",
+      "expected": {
+        "Available": 141,
+        "Low stock": 43,
+        "Out of stock": 16
+      },
+      "actual": {
+        "Available": 141,
+        "Low stock": 43,
+        "Out of stock": 16
+      },
+      "ok": true
+    },
+    {
+      "group": "inventory",
+      "name": "out-of-stock rows with zero units",
+      "expected": 16,
+      "actual": 16,
+      "ok": true
+    },
+    {
+      "group": "inventory",
+      "name": "zero-unit rows not marked out of stock",
+      "expected": 0,
+      "actual": 0,
+      "ok": true
+    },
+    {
+      "group": "clock",
+      "name": "history snapshot date (order date + days since)",
+      "expected": "2026-11-20",
+      "actual": "2026-11-20",
+      "ok": true
+    },
+    {
+      "group": "clock",
+      "name": "inventory as-of dates",
+      "expected": "{'2026-11-20'}",
+      "actual": "{'2026-11-20'}",
+      "ok": true
+    },
+    {
+      "group": "calling",
+      "name": "do-not-call retailers",
+      "expected": [
+        "R001",
+        "R025",
+        "R082"
+      ],
+      "actual": [
+        "R001",
+        "R025",
+        "R082"
+      ],
+      "ok": true
+    },
+    {
+      "group": "calling",
+      "name": "R001 name",
+      "expected": "Sharma Traders",
+      "actual": "Sharma Traders",
+      "ok": true
+    },
+    {
+      "group": "calling",
+      "name": "calling windows",
+      "expected": {
+        "10:00-12:00": 12,
+        "12:00-14:00": 29,
+        "15:00-17:00": 19,
+        "17:00-19:00": 40
+      },
+      "actual": {
+        "15:00-17:00": 19,
+        "17:00-19:00": 40,
+        "10:00-12:00": 12,
+        "12:00-14:00": 29
+      },
+      "ok": true
+    },
+    {
+      "group": "calling",
+      "name": "eligible at 17:00 (window and not DNC)",
+      "expected": 39,
+      "actual": 39,
+      "ok": true
+    },
+    {
+      "group": "calling",
+      "name": "Hindi / Tamil eligible at 17:00",
+      "expected": [
+        8,
+        9
+      ],
+      "actual": [
+        8,
+        9
+      ],
+      "ok": true
+    },
+    {
+      "group": "languages",
+      "name": "preferred language counts",
+      "expected": {
+        "Hindi": 30,
+        "Tamil": 15,
+        "Gujarati": 10,
+        "Marathi": 10,
+        "Telugu": 10,
+        "Kannada": 5,
+        "Malayalam": 5,
+        "Bengali": 5,
+        "Odia": 5,
+        "Assamese": 5
+      },
+      "actual": {
+        "Hindi": 30,
+        "Gujarati": 10,
+        "Marathi": 10,
+        "Tamil": 15,
+        "Telugu": 10,
+        "Kannada": 5,
+        "Malayalam": 5,
+        "Bengali": 5,
+        "Odia": 5,
+        "Assamese": 5
+      },
+      "ok": true
+    },
+    {
+      "group": "languages",
+      "name": "callable (non-DNC) Hindi / Tamil / total",
+      "expected": [
+        28,
+        15,
+        97
+      ],
+      "actual": [
+        28,
+        15,
+        97
+      ],
+      "ok": true
+    },
+    {
+      "group": "cohorts",
+      "name": "outlet types",
+      "expected": {
+        "Kirana": 27,
+        "General Store": 26,
+        "Mini-mart": 25,
+        "Provision Store": 22
+      },
+      "actual": {
+        "Kirana": 27,
+        "Mini-mart": 25,
+        "Provision Store": 22,
+        "General Store": 26
+      },
+      "ok": true
+    },
+    {
+      "group": "cohorts",
+      "name": "segments",
+      "expected": {
+        "Medium": 49,
+        "Low": 23,
+        "High": 16,
+        "Rural / Semi-urban": 12
+      },
+      "actual": {
+        "Low": 23,
+        "Medium": 49,
+        "Rural / Semi-urban": 12,
+        "High": 16
+      },
+      "ok": true
+    },
+    {
+      "group": "cohorts",
+      "name": "cross-sell hints",
+      "expected": {
+        "No clear opportunity": 23,
+        "Parachute 200 ml to 500 ml trade-up": 23,
+        "Saffola Gold replenishment": 22,
+        "Livon / Set Wet personal care cross-sell": 19,
+        "Saffola Oats cross-sell": 13
+      },
+      "actual": {
+        "Saffola Gold replenishment": 22,
+        "No clear opportunity": 23,
+        "Livon / Set Wet personal care cross-sell": 19,
+        "Saffola Oats cross-sell": 13,
+        "Parachute 200 ml to 500 ml trade-up": 23
+      },
+      "ok": true
+    },
+    {
+      "group": "catalogue",
+      "name": "P006 Saffola Gold",
+      "expected": [
+        "Saffola Gold",
+        "1 litre",
+        16800
+      ],
+      "actual": [
+        "Saffola Gold",
+        "1 litre",
+        16800
+      ],
+      "ok": true
+    },
+    {
+      "group": "catalogue",
+      "name": "P007 Saffola Gold",
+      "expected": [
+        "Saffola Gold",
+        "5 litre",
+        82000
+      ],
+      "actual": [
+        "Saffola Gold",
+        "5 litre",
+        82000
+      ],
+      "ok": true
+    },
+    {
+      "group": "readme",
+      "name": "README still claims 100 inventory rows and 20 scenarios",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "group": "readme",
+      "name": "README Saffola Gold default is 1-litre packs",
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    {
+      "group": "peer matrix",
+      "name": "buyers per SKU (min, max)",
+      "expected": [
+        43,
+        57
+      ],
+      "actual": [
+        43,
+        57
+      ],
+      "ok": true
+    },
+    {
+      "group": "peer matrix",
+      "name": "SKU pairs",
+      "expected": 190,
+      "actual": 190,
+      "ok": true
+    },
+    {
+      "group": "peer matrix",
+      "name": "joint purchasers (min, max)",
+      "expected": [
+        13,
+        35
+      ],
+      "actual": [
+        13,
+        35
+      ],
+      "ok": true
+    },
+    {
+      "group": "peer matrix",
+      "name": "pair lift (min, max) rounded",
+      "expected": [
+        0.6,
+        1.29
+      ],
+      "actual": [
+        0.6,
+        1.29
+      ],
+      "ok": true
+    },
+    {
+      "group": "diagnostics",
+      "name": "mean last / previous qty",
+      "expected": [
+        9.654,
+        10.049
+      ],
+      "actual": [
+        9.654,
+        10.049
+      ],
+      "ok": true
+    },
+    {
+      "group": "diagnostics",
+      "name": "mean old cadence-adjusted monthly proxy",
+      "expected": 5.1892,
+      "actual": 5.1892,
+      "ok": true
+    },
+    {
+      "group": "diagnostics",
+      "name": "old median equals min(last, previous)",
+      "expected": 749,
+      "actual": 749,
+      "ok": true
+    },
+    {
+      "group": "diagnostics",
+      "name": "rows overdue (>=1): old SKU/cadence, implied SKU interval",
+      "expected": [
+        739,
+        509
+      ],
+      "actual": [
+        739,
+        509
+      ],
+      "ok": true
+    },
+    {
+      "group": "diagnostics",
+      "name": "rows strictly >2: old, implied",
+      "expected": [
+        329,
+        90
+      ],
+      "actual": [
+        329,
+        90
+      ],
+      "ok": true
+    },
+    {
+      "group": "diagnostics",
+      "name": "retailers overdue (most recent order / cadence >= 1)",
+      "expected": 21,
+      "actual": 21,
+      "ok": true
+    },
+    {
+      "group": "diagnostics",
+      "name": "median (all last-qty basket value / typical order value)",
+      "expected": 2.541,
+      "actual": 2.541,
+      "ok": true
+    }
+  ]
+}

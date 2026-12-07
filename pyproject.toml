@@ -1,0 +1,16 @@
+[project]
+name = "marico-retail-assistant"
+version = "0.1.0"
+description = "Marico AI retail sales voice assistant prototype (simulated calls, synthetic data)"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "openpyxl>=3.1,<4",
+    "pydantic>=2.7,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
