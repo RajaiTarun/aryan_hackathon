@@ -34,8 +34,8 @@ Re-running the import is the reset: it rebuilds simulated stock and all state fr
 | Step | Scope | Status |
 |---|---|---|
 | 1 | Repo, workbook profile assertions, validated SQLite import | Done |
-| 2 | Catalogue/SKU resolution, mapped stock, pricing, session scoping | Next |
-| 3 | Cart, versioned summary, playback-gated confirmation, order commit | Planned |
+| 2 | Catalogue/SKU resolution, mapped stock, pricing, session scoping | Done |
+| 3 | Cart, versioned summary, playback-gated confirmation, order commit | Next |
 | 4 | Scheduling, eligibility, callbacks | Planned |
 | 5 | Statistical recommendation policy | Planned |
 | 6 | Text conversation controller (LLM interface) | Planned |

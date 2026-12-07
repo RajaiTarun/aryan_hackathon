@@ -48,3 +48,27 @@ def set_cell(wb, sheet: str, column: str, row_index: int, value) -> None:
     header = [c.value for c in ws[1]]
     # Assign .value directly: ws.cell(..., value=None) silently ignores None.
     ws.cell(row=row_index + 2, column=header.index(column) + 1).value = value
+
+
+@pytest.fixture
+def db_conn(tmp_path, imported_db):
+    """A fresh, writable copy of the imported database for one test."""
+    from app.storage.db import connect
+
+    db = tmp_path / "test.db"
+    db.write_bytes(imported_db.read_bytes())
+    conn = connect(db)
+    yield conn
+    conn.close()
+
+
+@pytest.fixture
+def clock():
+    from app.clock import SimClock
+
+    return SimClock()
+
+
+def contact_of(conn, retailer_id: str) -> str:
+    return conn.execute("SELECT contact_id FROM retailers WHERE retailer_id = ?",
+                        (retailer_id,)).fetchone()[0]

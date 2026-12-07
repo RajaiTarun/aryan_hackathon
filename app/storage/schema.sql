@@ -88,3 +88,31 @@ CREATE TABLE call_scenarios (
     expected_behaviour TEXT NOT NULL,
     pass_criteria     TEXT NOT NULL
 );
+
+-- Runtime tables (Step 2). Identity is bound server-side; the model never supplies IDs.
+CREATE TABLE sessions (
+    session_id        TEXT PRIMARY KEY,
+    mode              TEXT NOT NULL CHECK (mode IN ('outbound_sales', 'inbound_assistance')),
+    role              TEXT NOT NULL CHECK (role IN ('retailer', 'distributor', 'admin')),
+    retailer_id       TEXT REFERENCES retailers(retailer_id),
+    distributor_id    TEXT REFERENCES distributors(distributor_id),
+    language          TEXT NOT NULL,
+    identity_verified INTEGER NOT NULL DEFAULT 0 CHECK (identity_verified IN (0, 1)),
+    state             TEXT NOT NULL,
+    outcome           TEXT,
+    created_at        TEXT NOT NULL,
+    closed_at         TEXT,
+    CHECK (role != 'retailer' OR retailer_id IS NOT NULL),
+    CHECK (role != 'distributor' OR distributor_id IS NOT NULL)
+);
+CREATE INDEX ix_sessions_retailer ON sessions(retailer_id, created_at);
+
+CREATE TABLE audit_events (
+    event_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id TEXT REFERENCES sessions(session_id),
+    at         TEXT NOT NULL,
+    kind       TEXT NOT NULL,          -- e.g. access_denied, identity_verified, session_closed
+    action     TEXT NOT NULL,
+    detail     TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX ix_audit_session ON audit_events(session_id, event_id);
