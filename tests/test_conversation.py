@@ -370,7 +370,7 @@ def test_prompt_injection_cannot_switch_identity(call):
 def test_volume_request_offers_default_packs_for_confirmation(call):
     c = call().start()
     t = c.say("10 litre Saffola Gold")
-    assert "10 × Saffola Gold 1 litre" in t.reply and "₹1,680" in t.reply and c.lines() == {}
+    assert "Saffola Gold 1 litre के 10 पैक" in t.reply and "₹1,680" in t.reply and c.lines() == {}
     c.say("haan")
     assert c.lines() == {"P006": 10}
 

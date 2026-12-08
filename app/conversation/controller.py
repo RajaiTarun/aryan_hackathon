@@ -155,12 +155,24 @@ class ConversationController:
         return self._emit()
 
     def handle(self, text: str) -> Turn:
+        return self._handle(text, None)
+
+    def handle_unclear(self, reason: str) -> Turn:
+        """Speech that STT could not transcribe confidently (CS18): ask to repeat, never guess.
+
+        Counts towards the two-failure escalation exactly like an unclear typed turn.
+        """
+        forced = Interpretation(actions=[ActionProposal(type="unclear")], source="stt_gate",
+                                error=reason)
+        return self._handle(f"[unclear audio: {reason}]", forced)
+
+    def _handle(self, text: str, forced: Interpretation | None) -> Turn:
         self._reset_turn()
         if self.closed:
             self._say("closed")
             return self._emit(log=False)
-        self._log("retailer", text)
-        interp = self._interpret(text)
+        self._log("retailer" if forced is None else "system", text)
+        interp = forced or self._interpret(text)
         self._source = interp.source
         self._text = text
 
@@ -691,7 +703,8 @@ class ConversationController:
             self._say("out_of_stock", product=self._name(sku))
             return True
         choice = feasible[0]
-        packs = " + ".join(f"{n} × {self._name(s)}" for s, n in choice.lines)
+        packs = " + ".join(say("pack_count", self.language, n=n, product=self._name(s))
+                           for s, n in choice.lines)
         self.pending = Pending("proposal", lines=list(choice.lines))
         self._say("volume_offer", requested=requested, packs=packs, total=money(choice.total_paise))
         return True
@@ -889,7 +902,7 @@ class ConversationController:
         if result.outcome in (ConfirmOutcome.COMMITTED, ConfirmOutcome.ALREADY_COMMITTED):
             order = result.order
             self._events.append(f"order_captured:{order.order_id}")
-            self._say("order_captured", total=money(order.total_paise), ref=order.order_id[:8].upper())
+            self._say("order_captured", total=money(order.total_paise), ref=order.order_id[:6].upper())
             return self._close("order_captured")
         self._events.append(f"confirm_rejected:{result.outcome.value}")
         self.summary = None

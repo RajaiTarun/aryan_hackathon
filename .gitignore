@@ -21,6 +21,12 @@ models/
 *.mp3
 *.webm
 
+# Generated measurement outputs (host-named; regenerate on the target machine)
+results/voice_bench/
+results/voice_check/
+results/voice_fixtures/
+results/voice_calls.jsonl
+
 # Secrets
 .env
 .env.*

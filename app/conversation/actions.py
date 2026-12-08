@@ -73,7 +73,7 @@ class Interpretation(BaseModel):
 
     language: Language | None = None   # language the retailer spoke this turn, if clear
     actions: list[ActionProposal] = Field(default_factory=list, max_length=6)
-    source: Literal["rules", "llm", "fallback"] = "rules"
+    source: Literal["rules", "llm", "fallback", "stt_gate"] = "rules"
     error: str | None = None            # why an LLM interpretation fell back, for the log
 
 

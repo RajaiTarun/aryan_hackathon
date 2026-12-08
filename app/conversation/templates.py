@@ -65,6 +65,7 @@ T: dict[str, dict[str, str]] = {
     "volume_offer": {
         "Hindi": "{requested} के लिए {packs}, कुल {total}। क्या यह जोड़ दूँ?",
         "English": "For {requested}: {packs}, total {total}. Shall I add that?"},
+    "pack_count": {"Hindi": "{product} के {n} पैक", "English": "{n} packs of {product}"},
     "not_found": {"Hindi": "माफ़ कीजिए, यह प्रोडक्ट समझ नहीं आया। प्रोडक्ट का नाम और पैक दोबारा बताइए?",
                   "English": "Sorry, I did not catch the product. Could you repeat the name and pack?"},
     "box_unknown": {

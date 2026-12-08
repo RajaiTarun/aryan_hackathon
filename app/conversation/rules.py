@@ -13,8 +13,9 @@ from __future__ import annotations
 
 import re
 
-from app.catalogue.aliases import UNIT_ALIASES
+from app.catalogue.aliases import HUNDRED_WORDS, UNIT_ALIASES
 from app.catalogue.resolver import parse_phrase
+from app.catalogue.text import clean_stt, fold, fold_keys, fold_phrase, fold_set
 from app.conversation.actions import ActionProposal, DialogueView, Interpretation
 
 _TOKEN_RE = re.compile(r"[a-z']+|\d+(?:\.\d+)?|[ऀ-ॿ]+|\?")
@@ -23,11 +24,13 @@ _TOKEN_RE = re.compile(r"[a-z']+|\d+(?:\.\d+)?|[ऀ-ॿ]+|\?")
 _ID_LIKE = re.compile(r"\b[a-z]{1,4}-?\d{2,}\b")  # R042, P001, CMP-0001: never quantities
 
 
-def tokens(text: str) -> list[str]:
-    text = text.lower().replace("’", "'").replace("।", " ").replace("%", " percent ")
+def tokens(text: str, *, folded: bool = True) -> list[str]:
+    text = clean_stt(text.lower()).replace("’", "'").replace("।", " ").replace("%", " percent ")
     text = _ID_LIKE.sub(" ", text)
     text = re.sub(r"(\d)([a-zऀ-ॿ])", r"\1 \2", text)  # 10pcs -> 10 pcs, 5baje -> 5 baje
-    return _TOKEN_RE.findall(text)
+    # Devanagari is spelling-folded (STT variants: फ़ोन/फोन/फों, थोड़ा/तोडा); lexicons are too.
+    found = _TOKEN_RE.findall(text)
+    return [fold(t) for t in found] if folded else found
 
 
 def _norm(text: str) -> str:
@@ -35,7 +38,8 @@ def _norm(text: str) -> str:
 
 
 def _has(norm: str, phrases) -> bool:
-    return any(f" {p} " in norm for p in phrases)
+    """``norm`` comes from ``_norm`` (folded); phrases are folded here too, so inline sets work."""
+    return any(f" {fold_phrase(p)} " in norm for p in phrases)
 
 
 # --------------------------------------------------------------------------- lexicons
@@ -66,10 +70,14 @@ NUMBER_WORDS: dict[str, int] = {
     "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
     "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20,
     "thirty": 30, "forty": 40, "fifty": 50,
-    "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "छह": 6, "छः": 6, "सात": 7,
+    "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "पाच": 5, "छह": 6, "छः": 6,
+    "छे": 6, "सात": 7,
     "आठ": 8, "नौ": 9, "दस": 10, "ग्यारह": 11, "बारह": 12, "तेरह": 13, "चौदह": 14, "पंद्रह": 15,
     "पन्द्रह": 15, "सोलह": 16, "सत्रह": 17, "अठारह": 18, "उन्नीस": 19, "बीस": 20, "पच्चीस": 25,
-    "तीस": 30, "चालीस": 40, "पचास": 50,
+    "तीस": 30, "चालीस": 40, "पचास": 50, "पांज": 5, "पाज": 5,
+    # Whisper spelling variants (final ह dropped or turned into ा). Not तेरा ("your").
+    "ग्यारा": 11, "ग्यारहा": 11, "बारा": 12, "चौदा": 14, "पंद्रा": 15, "पन्द्रा": 15, "सोला": 16,
+    "सतरा": 17, "सत्रा": 17, "अठारा": 18, "पचीस": 25,
 }
 # Also common verbs/particles ("de do" = give, "ek baar" = once): only numbers before a unit.
 AMBIGUOUS_NUMBERS = {"do", "ek", "दो", "एक", "nau", "teen", "char"}
@@ -77,7 +85,7 @@ AMBIGUOUS_NUMBERS = {"do", "ek", "दो", "एक", "nau", "teen", "char"}
 PIECE_WORDS = {"piece", "pieces", "pcs", "pc", "packet", "packets", "pack", "packs", "bottle",
                "bottles", "botal", "unit", "units", "nos", "nag", "sachet", "sachets", "jar",
                "पीस", "पैकेट", "बोतल", "नग"}
-BOX_WORDS = {"box", "boxes", "dabba", "dabbe", "dibba", "dibbe", "carton", "cartons", "case",
+BOX_WORDS = {"डब्बा", "डब्बे", "दबा", "दब्बा", "दब्बे", "दबबा", "दबबे", "बक्स", "बग्स", "बख्स", "box", "boxes", "dabba", "dabbe", "dibba", "dibbe", "carton", "cartons", "case",
              "cases", "peti", "pethi", "crate", "crates", "डिब्बा", "डिब्बे", "पेटी", "कार्टन", "बॉक्स"}
 DOZEN_WORDS = {"dozen", "darjan", "दर्जन"}
 TIME_WORDS = {"percent", "pratishat", "प्रतिशत", "baje", "bje", "pm", "am", "o'clock", "oclock", "ghante", "ghanta", "hour", "hours",
@@ -85,14 +93,21 @@ TIME_WORDS = {"percent", "pratishat", "प्रतिशत", "baje", "bje", "p
 
 DNC = {"call mat", "phone mat", "fon mat", "call na", "phone na", "call nahi karna",
        "phone nahi karna", "do not call", "don't call", "dont call", "never call", "stop calling",
-       "no more calls", "call band", "कॉल मत", "फोन मत", "फ़ोन मत", "कॉल न", "फोन न"}
+       "no more calls", "call band", "कॉल मत", "फोन मत", "फ़ोन मत", "कॉल न", "फोन न",
+       "कॉल नहीं करना", "फोन नहीं करना", "कॉल बंद", "फोन बंद", "कॉल मत करो", "फोन मत करो",
+       "phone nahi aana", "call nahi aana", "फोन नहीं आना", "कॉल नहीं आना", "फोन नहीं आए",
+       "कॉल नहीं आए", "remove my number", "take me off"}
+# "X ko list se hata do" is an item removal; a DNC by list needs *my number* in it.
+MY_NUMBER = {"mera number", "my number", "मेरा नंबर", "मेरा नम्बर", "हमारा नंबर", "hamara number"}
+NUMBER_OFF = {"hata", "hatao", "nikal", "nikalo", "remove", "delete", "list", "हटा", "हटाओ",
+              "निकाल", "निकालो", "लिस्ट", "लिस्त"}
 WRONG_PARTY = {"wrong number", "galat number", "rong number", "this is not", "i am not",
                "i'm not", "galat jagah", "गलत नंबर"}
-HUMAN = {"human", "insaan", "insan", "real person", "representative", "sales rep", "salesman",
+HUMAN = {"रिप्रेजेंटेटिव", "रिप्रेज़ेंटेटिव", "सेल्स रिप", "आदमी से", "किसी इंसान", "human", "insaan", "insan", "real person", "representative", "sales rep", "salesman",
          "sales person", "salesperson", "manager", "asli aadmi", "kisi aadmi", "kisi insaan",
          "इंसान", "सेल्समैन", "मैनेजर", "प्रतिनिधि"}
 COMPLAINT_WORDS = {"complaint", "shikayat", "shikaayat", "शिकायत"}
-PROBLEM_WORDS = {"damaged", "damage", "toota", "tuta", "tooti", "tuti", "phata", "phati", "leak",
+PROBLEM_WORDS = {"लीक", "टूटे", "टूटी", "फटा", "फटे", "ख़राब", "देरी", "कम", "damaged", "damage", "toota", "tuta", "tooti", "tuti", "phata", "phati", "leak",
                  "leaking", "kharab", "expired", "galat", "wrong", "kam aaya", "kam aya", "kam mila",
                  "short", "missing", "late", "der se", "nahi aaya", "nahi aya", "nahi pahuncha",
                  "not delivered", "broken", "टूटा", "खराब", "गलत", "कम आया", "कम मिला", "देर"}
@@ -100,11 +115,11 @@ PAST_ORDER = {"pichla", "pichhla", "pichle", "pichhle", "pichli", "pichhli", "la
               "previous", "last delivery", "delivery", "aaya", "aya", "aayi", "aai", "mila",
               "mili", "received", "arrived", "came", "bheja", "bheji", "पिछला", "पिछले", "पिछली",
               "आया", "आई", "मिला", "डिलीवरी"}
-QTY_PROBLEM = {"quantity", "kam", "zyada", "jyada", "short", "less", "missing", "maatra", "कम",
+QTY_PROBLEM = {"क्वांटिटी", "क्वॉन्टिटी", "quantity", "kam", "zyada", "jyada", "short", "less", "missing", "maatra", "कम",
                "ज़्यादा", "ज्यादा", "मात्रा"}
 WRONG_PRODUCT = {"wrong product", "wrong item", "galat product", "galat maal", "galat item",
                  "dusra product", "doosra product", "गलत प्रोडक्ट", "गलत माल"}
-DAMAGE = {"damaged", "damage", "toota", "tuta", "tooti", "tuti", "phata", "phati", "leak",
+DAMAGE = {"लीक", "टूटे", "टूटी", "फटा", "फटे", "ख़राब", "damaged", "damage", "toota", "tuta", "tooti", "tuti", "phata", "phati", "leak",
           "leaking", "kharab", "broken", "टूटा", "खराब"}
 DELIVERY = {"late", "der se", "nahi aaya", "nahi aya", "nahi pahuncha", "not delivered", "देर"}
 BILLING = {"bill", "billing", "invoice", "payment", "बिल"}
@@ -112,49 +127,49 @@ QUALITY = {"expired", "quality", "smell", "badboo"}
 DISCOUNT = {"discount", "chhoot", "chhut", "chut", "rate kam", "price kam", "daam kam", "sasta",
             "sasti", "margin", "scheme do", "scheme de do", "offer do", "kuch kam", "छूट",
             "डिस्काउंट", "सस्ता"}
-COMPETITOR = {"competitor", "dusri company", "doosri company", "other company", "dusra brand",
+COMPETITOR = {"स्कीम", "ऑफ़र", "दे रहे", "दूसरी कंपनी", "competitor", "dusri company", "doosri company", "other company", "dusra brand",
               "doosra brand", "other brand", "de raha", "de rahi", "de rahe", "giving",
               "offering", "chal rahi", "chal raha", "running", "promotion", "प्रतियोगी",
               "दूसरी कंपनी", "दे रही", "दे रहा"}
 DEMAND = {"demand", "maang", "grahak", "customers", "मांग", "ग्राहक"}
 LOCAL_EVENT = {"shaadi", "festival", "tyohar", "mela", "diwali", "holi", "eid", "puja", "pooja",
                "शादी", "त्योहार", "मेला", "दिवाली"}
-BUSY = {"busy", "vyast", "abhi time nahi", "time nahi", "baad mein", "baad me", "later",
+BUSY = {"बिज़ी", "बिजी", "बिसी", "अभी टाइम नहीं", "busy", "vyast", "abhi time nahi", "time nahi", "baad mein", "baad me", "later",
         "call later", "not now", "abhi nahi", "abhi baat nahi", "व्यस्त", "बाद में", "अभी नहीं"}
-CALL_WORDS = {"call", "phone", "fon", "baat", "karna", "kar lena", "karo", "कॉल", "फोन", "बात"}
-DECLINE = {"not interested", "interest nahi", "interested nahi", "kuch nahi chahiye",
+CALL_WORDS = {"फ़ोन", "कॉल", "call", "phone", "fon", "baat", "karna", "kar lena", "karo", "कॉल", "फोन", "बात"}
+DECLINE = {"इंटरेस्ट नहीं", "ज़रूरत नहीं", "जरूरत नहीं", "not interested", "interest nahi", "interested nahi", "kuch nahi chahiye",
            "nothing today", "no order", "order nahi", "nahi lena", "nahi chahiye", "don't need",
            "dont need", "zarurat nahi", "zaroorat nahi", "need nahi", "नहीं चाहिए", "कुछ नहीं चाहिए"}
-NO_NEED = {"stock hai", "stock pada", "maal pada", "maal hai", "stocked", "stocked up",
+NO_NEED = {"स्टॉक भरा", "माल है", "स्टॉक पूरा", "stock hai", "stock pada", "maal pada", "maal hai", "stocked", "stocked up",
            "enough stock", "bahut stock", "stock full", "full stock", "pura stock", "abhi stock",
            "माल पड़ा", "स्टॉक है", "स्टॉक पड़ा"}
-FINISH = {"bas", "that's all", "thats all", "that is all", "that's it", "thats it", "itna hi",
+FINISH = {"बस इतना", "हो गया", "bas", "that's all", "thats all", "that is all", "that's it", "thats it", "itna hi",
           "itnaa hi", "aur kuch nahi", "aur kuchh nahi", "nothing else", "bas itna",
           "order kar do", "order karo", "place the order", "place order", "बस", "इतना ही",
           "और कुछ नहीं"}
-VAGUE = {"thoda zyada", "thode zyada", "kuch zyada", "few more", "a few more", "some more",
+VAGUE = {"उतना ही", "वही क्वांटिटी", "कुछ ज़्यादा", "थोड़ा कम", "thoda zyada", "thode zyada", "kuch zyada", "few more", "a few more", "some more",
          "more than last", "pichli baar se", "last time se", "pichhli baar se", "jitna pichli",
          "same as last", "last time jitna", "pehle jitna", "utna hi", "wahi quantity",
          "same quantity", "thoda kam", "kuch kam", "थोड़ा ज़्यादा", "थोड़ा ज्यादा", "पिछली बार"}
-VAGUE_SAME = {"same as last", "last time jitna", "pehle jitna", "utna hi", "wahi quantity",
+VAGUE_SAME = {"उतना ही", "वही क्वांटिटी", "पहले जितना", "same as last", "last time jitna", "pehle jitna", "utna hi", "wahi quantity",
               "same quantity", "jitna pichli"}
 VAGUE_LESS = {"thoda kam", "kuch kam", "less", "fewer"}
 PRICE = {"price", "rate", "daam", "dam", "kimat", "keemat", "kitne ka", "kitne ki", "kitne kaa",
          "cost", "how much", "mrp", "कीमत", "दाम", "रेट", "कितने का", "कितने की"}
-STOCK_Q = {"stock mein", "stock me", "available", "milega", "milegi", "mil jayega", "hai kya",
+STOCK_Q = {"है क्या", "स्टॉक है क्या", "stock mein", "stock me", "available", "milega", "milegi", "mil jayega", "hai kya",
            "in stock", "उपलब्ध", "मिलेगा", "स्टॉक में"}
-RECOMMEND = {"kya chahiye", "kya lena", "kya order", "what should", "suggest", "recommend",
+RECOMMEND = {"क्या लूँ", "क्या मंगाऊँ", "kya chahiye", "kya lena", "kya order", "what should", "suggest", "recommend",
              "kya bhejoge", "sujhav", "kya loon", "kya lu", "सुझाव", "क्या लेना"}
 REMOVE = {"hata", "hatao", "hata do", "hatado", "nikal", "nikalo", "nikaal", "remove", "delete",
           "cancel", "mat bhejo", "nahi chahiye", "हटा", "हटाओ", "निकाल", "निकालो"}
 ADD = {"more", "extra", "add", "badha", "badhao", "plus", "+more"}
 LANGUAGE_NAMES = {"english": "English", "angrezi": "English", "इंग्लिश": "English",
-                  "अंग्रेजी": "English", "hindi": "Hindi", "हिंदी": "Hindi", "हिन्दी": "Hindi",
+                  "इंग्लिश्": "English", "अंग्रेजी": "English", "अंग्रेज़ी": "English", "hindi": "Hindi", "हिंदी": "Hindi", "हिन्दी": "Hindi",
                   "tamil": "Tamil", "telugu": "Telugu", "kannada": "Kannada", "marathi": "Marathi",
                   "gujarati": "Gujarati", "bengali": "Bengali", "bangla": "Bengali",
                   "malayalam": "Malayalam", "odia": "Odia", "assamese": "Assamese"}
 LANGUAGE_CUES = {"mein", "me", "in", "speak", "baat", "bolo", "talk", "please", "karo", "मैं",
-                 "में", "बात", "बोलो"}
+                 "में", "बात", "बोलो", "इन", "स्पीक", "प्लीज", "प्लीज़", "टॉक", "करो", "कीजिए"}
 HINGLISH = {"hai", "haan", "nahi", "karo", "kar", "chahiye", "bhejo", "bhej", "kitna", "kitne",
             "mein", "ka", "ki", "ke", "aur", "abhi", "kya", "theek", "bas", "ji", "dijiye", "wala",
             "hoon", "hu", "mera", "meri", "aap", "baje", "kal", "aaj"}
@@ -165,10 +180,10 @@ ENGLISH = {"the", "i", "need", "want", "please", "can", "you", "is", "what", "ho
 _SEPARATORS = re.compile(r"\s*(?:,|;| and | aur | और | plus | & | also )\s*")
 _ADD_BEFORE = re.compile(
     r"(\d+|[a-zऀ-ॿ]+)\s+(?:aur|और)(?=\s+(?:bhejo|bhej|de|do|dena|dijiye|daal|daalo|dal|add|"
-    r"chahiye|karo|kar|भेजो|दो|डालो)\b|\s*$)")
+    r"chahiye|karo|kar|भेजो|बेजो|दो|डालो)(?=\s|$)|\s*$)")
 _ADD_AFTER = re.compile(r"(?:aur|और)\s+(\d+)(?=\s+(?:bhejo|bhej|de|do|dena|dijiye|daal|daalo|"
-                        r"dal|add|chahiye|karo|kar|भेजो|दो|डालो)\b|\s*$)")
-_INSTEAD = re.compile(r"instead of \d+|\d+ ki jagah|\d+ की जगह|\d+ ke bajaye|\d+ के बजाय")
+                        r"dal|add|chahiye|karo|kar|भेजो|बेजो|दो|डालो)(?=\s|$)|\s*$)")
+_INSTEAD = re.compile(r"instead of \d+|\d+ ki jagah|\d+ की जगह|\d+ कि जगह|\d+ ke bajaye|\d+ के बजाय")
 
 
 def detect_language(text: str) -> str | None:
@@ -197,8 +212,20 @@ def is_explicit_assent(text: str) -> bool:
 # --------------------------------------------------------------------------- time expressions
 
 
+_TIME_NEXT = {"baje", "bje", "pm", "am", "o'clock", "oclock", "बजे", "ghante", "ghanta", "hour",
+              "hours", "घंटे", "घंटा", "minute", "minutes", "min", "mins", "मिनट"}
+
+
 def _parse_time(norm: str, toks: list[str]) -> dict | None:
     out: dict = {}
+    # Spoken hour words ("paanch baje", "after five", "पाँच बजे") -> digits.
+    words = norm.split()
+    for i, w in enumerate(words):
+        nxt = words[i + 1] if i + 1 < len(words) else ""
+        prev = words[i - 1] if i else ""
+        if w in NUMBER_WORDS and (nxt in _TIME_NEXT or prev == "after"):
+            words[i] = str(NUMBER_WORDS[w])
+    norm = " " + " ".join(words) + " "
     m = re.search(r" (\d{1,2})(?: (\d{2}))? (?:baje|bje|pm|am|o'clock|oclock|बजे) ", norm)
     m2 = re.search(r" after (\d{1,2}) ", norm)
     if m or m2:
@@ -210,9 +237,9 @@ def _parse_time(norm: str, toks: list[str]) -> dict | None:
             hour = hour + 12 if hour < 12 else hour
         if hour <= 23:
             out.update(hour=hour, minute=minute)
-        if m2 or _has(norm, {"ke baad", "k baad", "baad", "के बाद"}):
+        if m2 or _has(norm, {"ke baad", "k baad", "baad", "के बाद", "के बात"}):
             out["qualifier"] = "after"
-    rel = re.search(r" (\d+|[a-zऀ-ॿ]+) (ghante|ghanta|hour|hours|घंटे|घंटा|minute|minutes|min|"
+    rel = re.search(r" (\d+|[a-zऀ-ॿ]+) (ghante|ghanta|hour|hours|गंटे|गंटा|minute|minutes|min|"
                     r"mins|मिनट) ", norm)
     if rel:
         n = int(rel.group(1)) if rel.group(1).isdigit() else NUMBER_WORDS.get(rel.group(1))
@@ -235,9 +262,10 @@ def _parse_time(norm: str, toks: list[str]) -> dict | None:
 def _quantity(seg_tokens: list[str]) -> tuple[int | None, str | None, list[int]]:
     """(quantity, unit, token indexes used). The last stand-alone number wins."""
     found: tuple[int | None, str | None, list[int]] = (None, None, [])
-    for i, tok in enumerate(seg_tokens):
-        nxt = seg_tokens[i + 1] if i + 1 < len(seg_tokens) else ""
-        prev = seg_tokens[i - 1] if i > 0 else ""
+    folded = [fold(t) for t in seg_tokens]   # raw spelling is kept for the product hint
+    for i, tok in enumerate(folded):
+        nxt = folded[i + 1] if i + 1 < len(folded) else ""
+        prev = folded[i - 1] if i > 0 else ""
         if tok.replace(".", "", 1).isdigit():
             value = float(tok)
         elif tok in NUMBER_WORDS and (tok not in AMBIGUOUS_NUMBERS
@@ -245,8 +273,9 @@ def _quantity(seg_tokens: list[str]) -> tuple[int | None, str | None, list[int]]
             value = NUMBER_WORDS[tok]
         else:
             continue
-        if nxt in UNIT_ALIASES or nxt in TIME_WORDS or prev == "after" or value != int(value):
-            continue  # pack size / volume ("500 ml", "10 litre"), time, or a fraction
+        if nxt in UNIT_ALIASES or nxt in TIME_WORDS or nxt in HUNDRED_WORDS or prev == "after" \
+                or value != int(value):
+            continue  # pack size ("500 ml", "paanch sau ml"), time, or a fraction
         unit = ("box" if nxt in BOX_WORDS else "dozen" if nxt in DOZEN_WORDS
                 else "piece" if nxt in PIECE_WORDS else None)
         found = (int(value), unit, [i] + ([i + 1] if unit else []))
@@ -259,7 +288,7 @@ def _is_product(text: str) -> bool:
 
 
 def _items(utterance: str) -> list[ActionProposal]:
-    text = " ".join(tokens(utterance))
+    text = " ".join(tokens(utterance, folded=False))
     text = _INSTEAD.sub(" ", text)
     text = _ADD_BEFORE.sub(r"\1 +more", text)
     text = _ADD_AFTER.sub(r"\1 +more", text)
@@ -285,7 +314,7 @@ def _items(utterance: str) -> list[ActionProposal]:
     for p in merged:
         if not p["product"] and p["qty"] is None:
             continue
-        norm = f" {p['seg']} "
+        norm = f" {fold_phrase(p['seg'])} "
         if _has(norm, REMOVE):
             kind = "remove_item"
         elif _has(norm, ADD) and p["qty"] is not None:
@@ -328,7 +357,7 @@ class RuleInterpreter:
         if not toks:
             return Interpretation(language=language, actions=[ActionProposal(type="unclear")])
 
-        if _has(norm, DNC):
+        if _has(norm, DNC) or (_has(norm, MY_NUMBER) and _has(norm, NUMBER_OFF)):
             emit("do_not_call")
             return Interpretation(language=language, actions=actions)
 
@@ -411,3 +440,23 @@ class RuleInterpreter:
         if not actions:
             emit("smalltalk" if _has(norm, {"namaste", "hello", "hi", "नमस्ते", "हेलो"}) else "unclear")
         return Interpretation(language=language, actions=actions[:6])
+
+
+# --------------------------------------------------------------------------- spelling folding
+# Every lexicon is folded once at import, matching the folded tokens from ``tokens()``.
+# ``_parse_time`` regexes see folded text (घंटे -> गंटे); the item regexes see the raw
+# spelling (product hints keep it for display) and list both forms.
+
+
+def _fold_lexicons() -> None:
+    g = globals()
+    for name, value in list(g.items()):
+        if not re.fullmatch(r"_?[A-Z][A-Z_]+", name) or name in ("UNIT_ALIASES", "HUNDRED_WORDS"):
+            continue
+        if isinstance(value, (set, frozenset)) and all(isinstance(v, str) for v in value):
+            g[name] = fold_set(value)
+        elif isinstance(value, dict) and all(isinstance(k, str) for k in value):
+            g[name] = fold_keys(value, name=name)
+
+
+_fold_lexicons()

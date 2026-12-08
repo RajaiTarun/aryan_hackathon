@@ -1,0 +1,40 @@
+# Preset: same as demo.toml but the LLM is served by Ollama (ollama pull qwen3:4b-instruct-2507-q4_K_M).
+
+[llm]
+# "rules" = deterministic offline interpreter (no model). Switch to "openai_compatible"
+# once llama-server / Ollama is running on the demo laptop with Qwen3-4B Q4 GGUF, e.g.
+#   llama-server -m Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 --port 8080
+provider = "openai_compatible"
+base_url = "http://127.0.0.1:11434/v1"   # Ollama
+model = "qwen3:4b-instruct-2507-q4_K_M"
+timeout_s = 20.0
+temperature = 0.0
+max_tokens = 256
+json_mode = "json_object"   # measured: Ollama's schema grammar drops optional integers; JSON mode + Pydantic + guard is more accurate
+fast_path = true            # plain yes/no handled without a model call
+on_failure = "rules"        # invalid/failed model output -> rule interpreter, never an order
+max_retries = 1
+
+[policy]
+# Preferred languages verified end to end for AI calls (update from the language matrix).
+ai_languages = ["Hindi"]
+
+[stt]
+provider = "faster_whisper"
+model = "small"             # multilingual small; try "base" only if critical-field accuracy survives
+device = "cpu"              # CPU INT8 avoids a CUDA/cuDNN install; "cuda" + "float16" if VRAM allows
+compute_type = "int8"
+beam_size = 1
+language_mode = "session"   # one encoder pass (measured ~1 s faster than "auto" detection on CPU)
+cpu_threads = 4             # measured on M4: 4 faster than 8; re-measure on the laptop
+temperature = 0.0           # single greedy pass (default fallback re-decodes: measured up to 18 s)
+max_new_tokens = 128
+allowed_languages = ["Hindi", "English"]
+min_avg_logprob = -1.0      # below this -> ask to repeat (CS18)
+max_no_speech_prob = 0.6
+
+[tts]
+provider = "kokoro"         # Kokoro-82M, Apache-2.0; Hindi via espeak-ng G2P
+voice_hindi = "hf_alpha"    # female voice matches the Hindi templates ("बोल रही हूँ")
+voice_english = "af_heart"
+speed = 1.0

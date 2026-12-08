@@ -1,0 +1,497 @@
+{
+ "about": "Fixed voice fixtures (plan V5 §9.2): critical fields per utterance. Read the 'say' text naturally; Hinglish lines may be spoken in any natural Hindi way. 'call' lines form one coherent R063 outbound call for latency measurement. 'say_deva' is the same line in Devanagari (for readers who prefer it and for TTS-generated smoke audio).",
+ "retailer": "R063",
+ "fixtures": [
+  {
+   "id": "F01",
+   "say": "Parachute 500 ml ke 10 piece bhej do",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P001",
+    "quantity": 10
+   },
+   "say_deva": "पैराशूट 500 ml के 10 पीस भेज दो"
+  },
+  {
+   "id": "F02",
+   "say": "nahi, 15 kar do",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "quantity": 15
+   },
+   "say_deva": "नहीं, 15 कर दो"
+  },
+  {
+   "id": "F03",
+   "say": "Saffola Gold ek litre ke aath packet",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P006",
+    "quantity": 8
+   },
+   "say_deva": "सफ़ोला गोल्ड एक लीटर के आठ पैकेट"
+  },
+  {
+   "id": "F04",
+   "say": "Set Wet hair gel saat piece",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P014",
+    "quantity": 7
+   },
+   "say_deva": "सेट वेट हेयर जेल सात पीस"
+  },
+  {
+   "id": "F05",
+   "say": "Livon serum 100 ml ke 5 piece bhejo",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P012",
+    "quantity": 5
+   },
+   "say_deva": "लिवॉन सीरम 100 ml के 5 पीस भेजो"
+  },
+  {
+   "id": "F06",
+   "say": "Nihar 200 ml ke 12 piece",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P017",
+    "quantity": 12
+   },
+   "say_deva": "निहार 200 ml के 12 पीस"
+  },
+  {
+   "id": "F07",
+   "say": "2 box Parachute 500 ml bhejo",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P001",
+    "quantity": 2,
+    "unit": "box"
+   },
+   "say_deva": "2 बॉक्स पैराशूट 500 ml भेजो"
+  },
+  {
+   "id": "F08",
+   "say": "Parachute ka chhota bottle",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "ambiguous"
+   },
+   "say_deva": "पैराशूट की छोटी बोतल"
+  },
+  {
+   "id": "F09",
+   "say": "pichli baar se thoda zyada bhej do",
+   "language": "Hindi",
+   "expect": {
+    "type": "vague_quantity"
+   },
+   "say_deva": "पिछली बार से थोड़ा ज़्यादा भेज दो"
+  },
+  {
+   "id": "F10",
+   "say": "abhi busy hoon, paanch baje ke baad call karna",
+   "language": "Hindi",
+   "expect": {
+    "type": "callback",
+    "hour": 17
+   },
+   "say_deva": "अभी बिज़ी हूँ, पाँच बजे के बाद कॉल करना"
+  },
+  {
+   "id": "F11",
+   "say": "dobara call mat karna",
+   "language": "Hindi",
+   "expect": {
+    "type": "do_not_call"
+   },
+   "say_deva": "दोबारा कॉल मत करना"
+  },
+  {
+   "id": "F12",
+   "say": "haan ji, confirm kar do",
+   "language": "Hindi",
+   "expect": {
+    "type": "affirm"
+   },
+   "say_deva": "हाँ जी, कन्फर्म कर दो"
+  },
+  {
+   "id": "F13",
+   "say": "nahi, abhi kuch nahi chahiye",
+   "language": "Hindi",
+   "expect": {
+    "type": "decline"
+   },
+   "say_deva": "नहीं, अभी कुछ नहीं चाहिए"
+  },
+  {
+   "id": "F14",
+   "say": "pichla order galat quantity mein aaya tha",
+   "language": "Hindi",
+   "expect": {
+    "type": "complaint"
+   },
+   "say_deva": "पिछला ऑर्डर गलत क्वांटिटी में आया था"
+  },
+  {
+   "id": "F15",
+   "say": "Can we speak in English please",
+   "language": "English",
+   "expect": {
+    "type": "switch_language"
+   }
+  },
+  {
+   "id": "F16",
+   "say": "Please send twelve packets of Saffola Oats one kg",
+   "language": "English",
+   "expect": {
+    "type": "order_item",
+    "sku": "P010",
+    "quantity": 12
+   }
+  },
+  {
+   "id": "F17",
+   "say": "mujhe sales representative se baat karni hai",
+   "language": "Hindi",
+   "expect": {
+    "type": "human_request"
+   },
+   "say_deva": "मुझे सेल्स रिप्रेजेंटेटिव से बात करनी है"
+  },
+  {
+   "id": "F18",
+   "say": "Make it twenty instead",
+   "language": "English",
+   "expect": {
+    "type": "order_item",
+    "quantity": 20
+   }
+  }
+ ],
+ "call": [
+  {
+   "id": "C1",
+   "say": "haan ji, boliye",
+   "language": "Hindi",
+   "say_deva": "हाँ जी, बोलिए"
+  },
+  {
+   "id": "C2",
+   "say": "haan, bataiye",
+   "language": "Hindi",
+   "say_deva": "हाँ, बताइए"
+  },
+  {
+   "id": "C3",
+   "say": "Parachute 500 ml ke 10 piece bhej do",
+   "language": "Hindi",
+   "say_deva": "पैराशूट 500 ml के 10 पीस भेज दो"
+  },
+  {
+   "id": "C4",
+   "say": "nahi, 15 kar do",
+   "language": "Hindi",
+   "say_deva": "नहीं, 15 कर दो"
+  },
+  {
+   "id": "C5",
+   "say": "Saffola Gold ek litre ke aath packet",
+   "language": "Hindi",
+   "say_deva": "सफ़ोला गोल्ड एक लीटर के आठ पैकेट"
+  },
+  {
+   "id": "C6",
+   "say": "bas itna hi",
+   "language": "Hindi",
+   "say_deva": "बस इतना ही"
+  },
+  {
+   "id": "C7",
+   "say": "nahi, oats nahi chahiye",
+   "language": "Hindi",
+   "say_deva": "नहीं, ओट्स नहीं चाहिए"
+  },
+  {
+   "id": "C8",
+   "say": "haan ji",
+   "language": "Hindi",
+   "say_deva": "हाँ जी"
+  }
+ ],
+ "heldout_about": "H01-H12 were written as unseen paraphrases, but their synthetic-audio misses were inspected while tuning the STT clean-up in Step 7. H13-H14 were moved here from 'fresh' (ex N03, N05) after their misses were fixed. All are development data now: report 'fresh' instead.",
+ "heldout": [
+  {
+   "id": "H01",
+   "say": "bhai ek kaam karo, Parachute ki 500 ml wali bottle das bhej dena",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P001",
+    "quantity": 10
+   },
+   "say_deva": "भाई एक काम करो, पैराशूट की 500 ml वाली बोतल दस भेज देना"
+  },
+  {
+   "id": "H02",
+   "say": "Saffola Gold ka paanch litre wala do dabba",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P007",
+    "quantity": 2,
+    "unit": "box"
+   },
+   "say_deva": "सफ़ोला गोल्ड का पाँच लीटर वाला दो डब्बा"
+  },
+  {
+   "id": "H03",
+   "say": "Set Wet ka deo, chaar piece",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P015",
+    "quantity": 4
+   },
+   "say_deva": "सेट वेट का डियो, चार पीस"
+  },
+  {
+   "id": "H04",
+   "say": "jo Livon pichli baar liya tha utna hi bhej do",
+   "language": "Hindi",
+   "expect": {
+    "type": "vague_quantity"
+   },
+   "say_deva": "जो लिवॉन पिछली बार लिया था उतना ही भेज दो"
+  },
+  {
+   "id": "H05",
+   "say": "aaj nahi, kal subah 11 baje phone karna",
+   "language": "Hindi",
+   "expect": {
+    "type": "callback",
+    "hour": 11
+   },
+   "say_deva": "आज नहीं, कल सुबह 11 बजे फ़ोन करना"
+  },
+  {
+   "id": "H06",
+   "say": "humein aapse koi baat nahi karni, aage se phone mat karna",
+   "language": "Hindi",
+   "expect": {
+    "type": "do_not_call"
+   },
+   "say_deva": "हमें आपसे कोई बात नहीं करनी, आगे से फ़ोन मत करना"
+  },
+  {
+   "id": "H07",
+   "say": "wo masala oats ka 40 gram wala packet, bees piece",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P011",
+    "quantity": 20
+   },
+   "say_deva": "वो मसाला ओट्स का 40 ग्राम वाला पैकेट, बीस पीस"
+  },
+  {
+   "id": "H08",
+   "say": "ek minute, pehle bata do Parachute 1 litre ka rate kya hai",
+   "language": "Hindi",
+   "expect": {
+    "type": "ask_price"
+   },
+   "say_deva": "एक मिनट, पहले बता दो पैराशूट 1 लीटर का रेट क्या है"
+  },
+  {
+   "id": "H09",
+   "say": "pichli baar oil ke dabbe leak ho rahe the",
+   "language": "Hindi",
+   "expect": {
+    "type": "complaint"
+   },
+   "say_deva": "पिछली बार ऑयल के डब्बे लीक हो रहे थे"
+  },
+  {
+   "id": "H10",
+   "say": "English please, I don't follow Hindi well",
+   "language": "English",
+   "expect": {
+    "type": "switch_language"
+   }
+  },
+  {
+   "id": "H11",
+   "say": "Nihar naturals coconut oil, five hundred ml, fifteen bottles",
+   "language": "English",
+   "expect": {
+    "type": "order_item",
+    "sku": "P018",
+    "quantity": 15
+   }
+  },
+  {
+   "id": "H12",
+   "say": "thoda discount do na bhai",
+   "language": "Hindi",
+   "expect": {
+    "type": "discount_request"
+   },
+   "say_deva": "थोड़ा डिस्काउंट दो ना भाई"
+  },
+  {
+   "id": "H13",
+   "say": "Saffola honey ke teen dabbe",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P019",
+    "quantity": 3,
+    "unit": "box"
+   },
+   "say_deva": "सफ़ोला हनी के तीन डब्बे"
+  },
+  {
+   "id": "H14",
+   "say": "mera number apni list se hata do, dobara phone nahi aana chahiye",
+   "language": "Hindi",
+   "expect": {
+    "type": "do_not_call"
+   },
+   "say_deva": "मेरा नंबर अपनी लिस्ट से हटा दो, दोबारा फ़ोन नहीं आना चाहिए"
+  }
+ ],
+ "fresh_about": "N01-N12: written after the Step 7 tuning; never used to change prompts, rules or aliases. If a fresh line is used for tuning, move it to 'heldout' and write a new one.",
+ "fresh": [
+  {
+   "id": "N01",
+   "say": "Saffola Active ek litre wala, chhe packet bhej dijiye",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P008",
+    "quantity": 6
+   },
+   "say_deva": "सफ़ोला एक्टिव एक लीटर वाला, छह पैकेट भेज दीजिए"
+  },
+  {
+   "id": "N02",
+   "say": "Parachute hair cream sau gram, aath piece",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P016",
+    "quantity": 8
+   },
+   "say_deva": "पैराशूट हेयर क्रीम सौ ग्राम, आठ पीस"
+  },
+  {
+   "id": "N04",
+   "say": "abhi dukaan mein bheed hai, ek ghante baad phone kijiye",
+   "language": "Hindi",
+   "expect": {
+    "type": "callback"
+   },
+   "say_deva": "अभी दुकान में भीड़ है, एक घंटे बाद फ़ोन कीजिए"
+  },
+  {
+   "id": "N06",
+   "say": "peanut butter kitne ka hai",
+   "language": "Hindi",
+   "expect": {
+    "type": "ask_price"
+   },
+   "say_deva": "पीनट बटर कितने का है"
+  },
+  {
+   "id": "N07",
+   "say": "pichhle hafte jo maal aaya usme do bottle tooti hui thi",
+   "language": "Hindi",
+   "expect": {
+    "type": "complaint"
+   },
+   "say_deva": "पिछले हफ़्ते जो माल आया उसमें दो बोतल टूटी हुई थी"
+  },
+  {
+   "id": "N08",
+   "say": "kisi senior se baat karwao",
+   "language": "Hindi",
+   "expect": {
+    "type": "human_request"
+   },
+   "say_deva": "किसी सीनियर से बात करवाओ"
+  },
+  {
+   "id": "N09",
+   "say": "Livon pachaas ml wala, pachees piece",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P013",
+    "quantity": 25
+   },
+   "say_deva": "लिवॉन पचास एमएल वाला, पच्चीस पीस"
+  },
+  {
+   "id": "N10",
+   "say": "Send eight bottles of Parachute two hundred ml",
+   "language": "English",
+   "expect": {
+    "type": "order_item",
+    "sku": "P002",
+    "quantity": 8
+   }
+  },
+  {
+   "id": "N11",
+   "say": "I am busy right now, call me tomorrow at ten",
+   "language": "English",
+   "expect": {
+    "type": "callback",
+    "hour": 10
+   }
+  },
+  {
+   "id": "N12",
+   "say": "aaj kuch nahi chahiye, dukaan bhari padi hai",
+   "language": "Hindi",
+   "expect": {
+    "type": "no_need"
+   },
+   "say_deva": "आज कुछ नहीं चाहिए, दुकान भरी पड़ी है"
+  },
+  {
+   "id": "N13",
+   "say": "Saffola Gold ek litre ke chaar dabbe chahiye",
+   "language": "Hindi",
+   "expect": {
+    "type": "order_item",
+    "sku": "P006",
+    "quantity": 4,
+    "unit": "box"
+   },
+   "say_deva": "सफ़ोला गोल्ड एक लीटर के चार डब्बे चाहिए"
+  },
+  {
+   "id": "N14",
+   "say": "bhai aap log baar baar phone karte ho, ab band karo ye calls",
+   "language": "Hindi",
+   "expect": {
+    "type": "do_not_call"
+   },
+   "say_deva": "भाई आप लोग बार बार फ़ोन करते हो, अब बंद करो ये कॉल्स"
+  }
+ ]
+}

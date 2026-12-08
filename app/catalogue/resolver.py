@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass
 from typing import Iterable
 
+from app.catalogue.text import clean_stt, fold
 from app.catalogue.aliases import (
     BRAND_ALIASES,
     CORE_LINE,
@@ -75,7 +76,8 @@ def _tokens(text: str) -> list[str]:
     text = text.lower().replace("½", " 0.5 ")
     text = re.sub(r"(\d)([a-zऀ-ॿ])", r"\1 \2", text)  # 500ml -> 500 ml
     text = re.sub(r"\b1\s*/\s*2\b", " 0.5 ", text)
-    return _TOKEN_RE.findall(text)
+    text = clean_stt(text)   # "एम ल" -> एमएल, "पांच्छो" -> पांच सौ, ...
+    return [fold(t) for t in _TOKEN_RE.findall(text)]
 
 
 FUZZY_MIN_LENGTH = 5

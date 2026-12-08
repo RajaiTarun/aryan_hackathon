@@ -53,6 +53,61 @@ The model only proposes typed actions; code resolves products, checks stock and 
 every reply from templates and commits only after a fully played summary plus an explicit,
 unconditional "yes" (checked deterministically, whatever the model said).
 
+## Voice (Step 7)
+
+Pipeline per retailer utterance: faster-whisper `small` (CPU INT8, greedy, session language,
+one retry in the other allowed language if the confidence gate fails) → confidence gate (low
+log-prob, no speech, known hallucinations, repetition loops, prompt echo → "please repeat",
+never a guessed order) → the same controller as text → Kokoro-82M TTS, sentence by sentence
+(order summary must be played in full before a "yes" can commit). Hindi replies are normalised
+to Devanagari words for TTS (₹ amounts, numbers, times, brand aliases, ticket codes).
+
+STT spelling variation is handled for matching only: Devanagari tokens and every lexicon are
+spelling-folded (नुक़्ता, ॉ/ो, aspiration, vowel length; फ़ोन/फोन/फों, थोड़ा/तोडा), and known
+Whisper word-boundary errors are repaired ("एम ल" → एमएल, "पांच्छो" → पांच सौ, "पाजबजे",
+"बार है पीस"). With an LLM, a guard takes quantities, box units, callback hours and
+do-not-call from what was literally said.
+
+### Laptop setup (RTX 3060, do this while online)
+
+```bash
+uv pip install -e ".[voice]"              # faster-whisper, kokoro, sounddevice, misaki[en]
+# optional GPU torch for Kokoro: install the CUDA build of torch from pytorch.org first
+# Kokoro's English G2P otherwise downloads this spaCy model at first use:
+uv pip install "en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"
+# Local LLM (either):
+ollama pull qwen3:4b-instruct-2507-q4_K_M            # then use config/ollama.toml
+# or llama.cpp CUDA: llama-server -m Qwen3-4B-Instruct-2507-Q4_K_M.gguf -ngl 99 -c 4096 --port 8080
+```
+
+Run each once online so the Whisper `small` and Kokoro weights/voices are cached, then:
+
+```bash
+.venv/bin/python scripts/voice_check.py --config config/ollama.toml   # env, GPU, models, sample WAVs + listening checklist
+.venv/bin/python scripts/record_fixtures.py --speaker tester1          # read eval/voice_fixtures.json aloud
+.venv/bin/python scripts/voice_bench.py --config config/ollama.toml --audio-dir results/voice_fixtures/tester1
+.venv/bin/python scripts/voice_call.py --retailer R063 --config config/ollama.toml   # push-to-talk call
+```
+
+`voice_bench.py` reports critical-field accuracy (correct / clarify / wrong) per group, stage
+latencies (STT, controller, first TTS segment, first audio; median / p95 / max), cold-load
+times and peak RSS / RAM / swap / VRAM. `--synthetic` makes the audio with Kokoro instead of a
+microphone: a smoke test only, not evidence of real-speech accuracy. Report the `fresh` group;
+`heldout` lines were used for tuning (see `eval/voice_fixtures.json`).
+
+### Development measurements (M4 MacBook Air, CPU, synthetic Kokoro audio; **not** laptop numbers)
+
+| Group | n | correct | clarify | wrong |
+|---|---|---|---|---|
+| fixtures (tuned on) | 18 | 12 | 5 | 1 |
+| heldout (tuned on) | 12 | 9 | 3 | 0 |
+| fresh (untouched at measurement) | 12 | 7 | 3 | 2 |
+
+Warm medians: STT 1.8 s, controller (Ollama Qwen3-4B Q4) 2.5 s, first TTS segment 1.3 s,
+first audio 5.2 s after end of speech (p95 9.5 s); process RSS 2.9 GB. Both fresh "wrong"
+rows (a do-not-call paraphrase, a box word) were fixed afterwards and moved to `heldout`.
+Kokoro Hindi intelligibility still needs a human listening check (`LISTEN_CHECKLIST.md`).
+
 ## Tests
 
 ```bash
@@ -69,4 +124,5 @@ unconditional "yes" (checked deterministically, whatever the model said).
 | 4 | Scheduling, eligibility, callbacks, complaint/escalation/insight/DNC outcomes | Done |
 | 5 | Recommendation policy (own history, stock caps, cross-sell/trade-up, cohort fallback), explanation fidelity | Done |
 | 6 | Text conversation controller: rules + LLM interpreters, grounded templates, CS01–CS19 text tests | Done |
-| 7 | Voice adapters (RTX laptop): STT, local LLM server, TTS, latency/VRAM measurement | Next |
+| 7 | Voice adapters: STT, local LLM server, TTS, confidence gate, latency/VRAM measurement tooling | Done (laptop measurement pending) |
+| 8 | FastAPI server + browser UI (WebSocket audio, playback events, stop/barge-in) | Next |

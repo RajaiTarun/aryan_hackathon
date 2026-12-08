@@ -242,7 +242,7 @@ def test_openai_compatible_backend_round_trip(local_server):
     assert interp.source == "llm" and interp.actions[0].quantity == 10
     req = _Handler.received[0]
     assert req["path"] == "/v1/chat/completions" and req["auth"] is None
-    assert req["body"]["response_format"]["type"] == "json_schema"
+    assert req["body"]["response_format"]["type"] == "json_object"   # measured default
     assert req["body"]["temperature"] == 0.0 and backend.last_latency_s is not None
 
 
@@ -263,3 +263,149 @@ def test_config_loading(tmp_path):
     path.write_text('[llm]\nprovider = "paid_cloud"\n')
     with pytest.raises(ValueError):
         load_config(path)
+
+
+def test_schema_modes_send_grammar_safe_schemas(local_server):
+    from app.conversation.llm import LLMOutput, strict_schema, wire_schema
+
+    wire = json.dumps(wire_schema(LLMOutput.model_json_schema()))
+    assert "minimum" not in wire and "maxLength" not in wire     # bounds checked by Pydantic instead
+    strict = strict_schema(wire_schema(LLMOutput.model_json_schema()))
+    assert set(strict["$defs"]["ActionProposal"]["required"]) >= {"type", "quantity", "sku_hint"}
+    for mode in ("json_schema", "json_schema_strict"):
+        _Handler.received.clear()
+        OpenAICompatibleBackend(local_server, "m", json_mode=mode).complete([], {"type": "object"})
+        assert _Handler.received[0]["body"]["response_format"]["type"] == "json_schema"
+
+
+def test_guard_takes_critical_values_from_spoken_words():
+    """Measured failure modes of a 4B model, corrected deterministically."""
+    cases = [  # (utterance, model output, expected (type, quantity, unit))
+        ("Set Wet hair gel saat piece",
+         {"actions": [{"type": "order_item", "sku_hint": "Set Wet gel", "quantity": 5}]},
+         ("order_item", 7, None)),
+        ("Parachute ka chhota bottle",
+         {"actions": [{"type": "add_item", "sku_hint": "Parachute chhota bottle"}]},
+         ("order_item", None, None)),
+        ("Parachute bhej do",
+         {"actions": [{"type": "order_item", "sku_hint": "Parachute", "quantity": 1}]},
+         ("order_item", None, None)),
+        ("2 box Parachute 500 ml",
+         {"actions": [{"type": "order_item", "sku_hint": "Parachute 500 ml", "quantity": 2,
+                       "unit": "piece"}]},
+         ("order_item", 2, "box")),
+        ("Parachute 500 ml 10 packet",
+         {"actions": [{"type": "order_item", "sku_hint": "Parachute 500 ml", "quantity": 10,
+                       "unit": "packets"}]},
+         ("order_item", 10, "piece")),
+    ]
+    for text, output, (kind, qty, unit) in cases:
+        a = LLMInterpreter(FakeBackend(json.dumps(output)), fast_path=False).interpret(text, VIEW).actions[0]
+        assert (a.type, a.quantity, a.unit) == (kind, qty, unit), text
+
+
+def test_guard_uses_deterministic_callback_hour():
+    out = {"actions": [{"type": "callback", "hour": 5, "qualifier": "after"}]}
+    a = LLMInterpreter(FakeBackend(json.dumps(out)), fast_path=False).interpret(
+        "paanch baje ke baad call karna", VIEW).actions[0]
+    assert (a.hour, a.qualifier) == (17, "after")
+
+
+# --------------------------------------------------------------------------- STT spelling variants
+
+
+@pytest.mark.parametrize(("a", "b"), [
+    ("पन्द्रह", "पंद्रह"), ("चाहिये", "चाहिए"), ("तोडा", "थोड़ा"), ("ज्यादा", "ज़्यादा"),
+    ("कोल", "कॉल"), ("फों", "फोन"), ("फ़ोन", "फोन"), ("पाँच", "पांच"), ("पैराशूट", "पेराशूट"),
+    ("भेजो", "बेजो"),
+])
+def test_spelling_variants_fold_together(a, b):
+    from app.catalogue.text import fold
+    assert fold(a) == fold(b)
+
+
+@pytest.mark.parametrize(("a", "b"), [("बारह", "बार"), ("नौ", "नो"), ("सौ", "सो")])
+def test_folding_keeps_distinct_words_apart(a, b):
+    from app.catalogue.text import fold
+    assert fold(a) != fold(b)
+
+
+@pytest.mark.parametrize("text", ["तुबारा कोल मत करना", "फों मत करना", "दोबारा फ़ोन मत करो",
+                                  "कॉल नहीं करना"])
+def test_dnc_survives_whisper_spellings(text):
+    assert kinds(text) == [("do_not_call", None, None, None)]
+
+
+@pytest.mark.parametrize(("text", "qty"), [("पैराशूट 500 ml पन्द्रा पीस", 15),
+                                           ("सफ़ोला गोल्ड ग्यारहा पीस", 11),
+                                           ("पेराशूट कोकुनट ओयल 500 एम एल बारा पीस", 12)])
+def test_number_spelling_variants(text, qty):
+    item = next(a for a in RuleInterpreter().interpret(text, VIEW).actions if a.type == "order_item")
+    assert item.quantity == qty
+
+
+def test_product_hint_keeps_the_spoken_spelling():
+    item = RuleInterpreter().interpret("पेराशूट 500 ml 10 पीस", VIEW).actions[0]
+    assert item.sku_hint == "पेराशूट 500 ml"          # raw text, folding is only for matching
+
+
+def test_vague_more_with_variant_spelling():
+    acts = RuleInterpreter().interpret("तोडा ज्यादा भेज दो", VIEW).actions
+    assert any(a.type == "vague_quantity" and a.relative == "more" for a in acts)
+
+
+def _llm(text, output):
+    return LLMInterpreter(FakeBackend(json.dumps(output)), fast_path=False).interpret(text, VIEW)
+
+
+@pytest.mark.parametrize(("text", "output"), [
+    ("तुबारा कोल मत करना", {"actions": [{"type": "smalltalk"}]}),               # measured
+    ("हमे आप से कोई बात नहीं करनी, आगे से फों मत करना", {"actions": [{"type": "no_need"}]}),
+])
+def test_guard_never_lets_the_model_miss_do_not_call(text, output):
+    assert [a.type for a in _llm(text, output).actions] == ["do_not_call"]
+
+
+def test_guard_replaces_vague_with_spoken_quantity_and_adds_missed_vague():
+    acts = _llm("Make it 20 instead", {"actions": [{"type": "vague_quantity", "relative": "more"}]}).actions
+    assert [(a.type, a.quantity) for a in acts] == [("order_item", 20)]
+    acts = _llm("पिछली बार से तोडा ज्यादा भीज़", {"actions": [{"type": "market_insight",
+                                                       "insight_kind": "demand_signal"}]}).actions
+    assert any(a.type == "vague_quantity" and a.relative == "more" for a in acts)
+
+
+def test_split_teen_number_from_stt():
+    item = next(a for a in RuleInterpreter().interpret("Nihar 200, एम ल के बार हपीस", VIEW).actions
+                if a.type == "order_item")
+    assert item.quantity == 12
+
+
+@pytest.mark.parametrize(("heard", "qty", "unit", "pack"), [   # measured Whisper outputs
+    ("Nihar 200, M.L. के बार है पीस।", 12, "piece", (200.0, "ml")),
+    ("2 बग्स पैराशूट, पांच्छो एम ल भेजो.", 2, "box", (500.0, "ml")),
+    ("सफ़ोला गुल्ट का पांच लीटर वाला दो दबा.", 2, "box", (5000.0, "ml")),
+])
+def test_stt_word_boundary_errors(heard, qty, unit, pack):
+    from app.catalogue.resolver import parse_phrase
+    item = next(a for a in RuleInterpreter().interpret(heard, VIEW).actions if a.type == "order_item")
+    assert (item.quantity, item.unit, parse_phrase(item.sku_hint).pack) == (qty, unit, pack)
+
+
+def test_fused_time_word_from_stt():
+    acts = RuleInterpreter().interpret("अभी बिसी हु पाजबजे के बात कोल करना", VIEW).actions
+    assert [(a.type, a.hour, a.qualifier) for a in acts] == [("callback", 17, "after")]
+
+
+@pytest.mark.parametrize("heard", ["मेरा नमवर अपनी लिस्त से हटादो, तुबारा फों नहीं आना चाहीं।",
+                                   "दुबारा कोल मतकरना", "please take me off your list"])
+def test_do_not_call_paraphrases_from_stt(heard):
+    assert kinds(heard) == [("do_not_call", None, None, None)]
+
+
+@pytest.mark.parametrize("text", ["Parachute ko list se hata do", "सफ़ोला को लिस्ट से हटा दो"])
+def test_item_removal_from_list_is_not_do_not_call(text):
+    assert "do_not_call" not in [k[0] for k in kinds(text)]
+
+
+def test_my_number_off_the_list_is_do_not_call():
+    assert kinds("mera number list se hata do") == [("do_not_call", None, None, None)]
