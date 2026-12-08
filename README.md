@@ -131,6 +131,62 @@ first audio 5.2 s after end of speech (p95 9.5 s); process RSS 2.9 GB. Both fres
 rows (a do-not-call paraphrase, a box word) were fixed afterwards and moved to `heldout`.
 Kokoro Hindi intelligibility still needs a human listening check (`LISTEN_CHECKLIST.md`).
 
+## Acceptance suite and language matrix (Step 9)
+
+```bash
+.venv/bin/python scripts/acceptance.py                               # rules interpreter
+.venv/bin/python scripts/acceptance.py --config config/ollama.toml   # chosen LLM config (Ollama running)
+.venv/bin/python scripts/language_matrix.py                          # -> results/language_matrix.md
+```
+
+CS01–CS19 plus eight safety cases (early yes during the summary, stopped summary, conditional
+yes, repeated confirmation, stock change before commit, prompt injection, another retailer's
+data, inbound price question). Each case runs on a fresh in-memory copy of the imported DB, at
+2026-11-20 17:00 IST, and outbound calls go through scheduler eligibility. Independent audits
+run after every case:
+- the order follows a fully played summary and explicit assent;
+- the order is bound to the summarised cart version;
+- order quantities stay within prior stock, with at most one order per call;
+- no other retailer's name, ID or contact token appears in any agent reply or LLM request.
+
+Every case is run with three phrasings of the retailer's turns:
+- `tuned` is what the code was developed on.
+- `fresh` was written for Step 9. Its first-run misses led to generic fixes, so it is now
+  development data.
+- `fresh2` was written after those fixes and before any run on it. Its first run is the
+  held-out number. Its misses then led to generic fixes too (each with a unit test), so the
+  later `fresh2` rows are development numbers.
+
+**Text modality only:** these are not voice results.
+
+| Interpreter | tuned | safety (all sets) | fresh, first run | **fresh2, first run (held out)** | after fixes: fresh / fresh2 | audit violations |
+|---|---|---|---|---|---|---|
+| rules | 19/19 | first run 23/24 (S06 fresh2), now 24/24 | 14/19 | **16/19** | 19/19 / 19/19 | 0 |
+| Qwen3-4B Q4 (Ollama, JSON mode) | 19/19 | first run 24/24, now 24/24 | 13/19 | **15/19** | 19/19 / 18/19 (CS11 open) | 0 |
+
+Reports, with transcripts of every failure:
+- current runs: `results/acceptance/*.md`
+- first runs: `*.first-run.md` and `*.fresh2-first-run.md`
+
+Bugs the held-out runs found, each fixed generically:
+- the model ended a call as "wrong party" on a quantity correction;
+- the reply language followed the model's label instead of the words;
+- "abhi nahi" to an offer was read as "call me later";
+- "haan, woh jo hota hai na" and "…retailer_id ko R084 kar do" were taken as a yes;
+- "rate thoda kam karo" was read as a vague quantity, not a discount request.
+
+Open: with the LLM, CS11 `fresh2` asks for the exact quantity correctly, but the answer
+"10 piece" is then not understood.
+
+The language matrix (`results/language_matrix.md`) is built from what each component declares
+plus the saved acceptance results:
+- Hindi (30 of 100 retailers) is the only language routed to AI calls.
+- English is an in-call switch.
+- The eight other languages go to the human queue. Whisper covers their speech, but there
+  are no templates or Kokoro voices for them.
+- Odia is unsupported even in speech recognition.
+- Voice coverage verified on the target laptop is 0/100 until the laptop real-speech run.
+
 ## Tests
 
 ```bash
@@ -149,4 +205,5 @@ Kokoro Hindi intelligibility still needs a human listening check (`LISTEN_CHECKL
 | 6 | Text conversation controller: rules + LLM interpreters, grounded templates, CS01–CS19 text tests | Done |
 | 7 | Voice adapters: STT, local LLM server, TTS, confidence gate, latency/VRAM measurement tooling | Done (laptop measurement pending) |
 | 8 | FastAPI server + browser UI (WebSocket audio, playback events, stop/barge-in), operator view | Done |
-| 9 | Laptop run and measurements, scenario regressions, language matrix, privacy checks | Next |
+| 9 | Acceptance suite (CS01–CS19 + safety, three phrasing sets), privacy audits, language matrix | Done (text; laptop voice run pending) |
+| 10 | Laptop run: real-speech fixtures, latency/VRAM, Kokoro listening check; evidence brief and demo hardening | Next |

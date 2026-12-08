@@ -16,6 +16,9 @@ from app.voice.audio import Audio, float_to_pcm16
 from app.voice.normalize import normalize_for_tts
 
 KOKORO_RATE = 24_000
+# Kokoro-82M languages used here (Hindi via espeak-ng G2P). No other workbook language has a
+# Kokoro voice; the language matrix reads this.
+KOKORO_LANG_CODES = {"Hindi": "h", "English": "a"}
 
 
 @dataclass(frozen=True)
@@ -38,7 +41,7 @@ class KokoroTTS:
 
         self.name = "kokoro-82m"
         self.voices = {"Hindi": "hf_alpha", "English": "af_heart", **(voices or {})}
-        self.lang_codes = {"Hindi": "h", "English": "a"}
+        self.lang_codes = dict(KOKORO_LANG_CODES)
         self.speed = speed
         started = time.perf_counter()
         self._pipelines = {lang: KPipeline(lang_code=code, repo_id=repo_id, device=device)

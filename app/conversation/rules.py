@@ -16,6 +16,7 @@ import re
 from app.catalogue.aliases import HUNDRED_WORDS, UNIT_ALIASES
 from app.catalogue.resolver import parse_phrase
 from app.catalogue.text import clean_stt, fold, fold_keys, fold_phrase, fold_set
+from app.voice.normalize import HINDI_0_99
 from app.conversation.actions import ActionProposal, DialogueView, Interpretation
 
 _TOKEN_RE = re.compile(r"[a-z']+|\d+(?:\.\d+)?|[ऀ-ॿ]+|\?")
@@ -51,7 +52,9 @@ AFFIRM_WORDS = {
     "हाँ", "हां", "हा", "जी", "ठीक", "सही", "बिल्कुल", "ज़रूर", "जरूर", "ओके", "कन्फर्म", "चलेगा",
 }
 AFFIRM_PHRASES = {"kar do", "kardo", "bhej do", "bhejdo", "de do", "go ahead", "sounds good",
-                  "कर दो", "भेज दो", "दे दो"}
+                  "कर दो", "भेज दो", "दे दो", "kar dijiye", "bhej dijiye", "de dijiye", "daal do",
+                  "daal dijiye", "kar dena", "bhej dena", "please do", "कर दीजिए", "भेज दीजिए",
+                  "दे दीजिए", "डाल दो", "भेज देना"}
 DENY_WORDS = {"nahi", "nahin", "nai", "na", "no", "nope", "mat", "naa", "नहीं", "नही", "ना", "मत"}
 # Anything here blocks an order commit even next to "yes" (negation, condition, hesitation).
 NON_ASSENT = DENY_WORDS | {
@@ -69,7 +72,14 @@ NUMBER_WORDS: dict[str, int] = {
     "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
     "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
     "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20,
-    "thirty": 30, "forty": 40, "fifty": 50,
+    "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+    # Romanised Hindi 21-99 (common spellings). Not "saath" (60): also means "together".
+    "ikkis": 21, "ikkees": 21, "bais": 22, "baees": 22, "baais": 22, "teis": 23, "teyis": 23,
+    "chaubis": 24, "chaubees": 24, "chobis": 24, "chhabbis": 26, "chabbis": 26, "sattais": 27,
+    "sattaees": 27, "atthais": 28, "athais": 28, "untis": 29, "untees": 29, "tis": 30,
+    "battis": 32, "paintis": 35, "paintees": 35, "chhattis": 36, "chattis": 36,
+    "paintalis": 45, "adtalis": 48, "artalis": 48, "pachpan": 55, "sattar": 70,
+    "pachhattar": 75, "assi": 80, "nabbe": 90,
     "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "पाच": 5, "छह": 6, "छः": 6,
     "छे": 6, "सात": 7,
     "आठ": 8, "नौ": 9, "दस": 10, "ग्यारह": 11, "बारह": 12, "तेरह": 13, "चौदह": 14, "पंद्रह": 15,
@@ -79,6 +89,10 @@ NUMBER_WORDS: dict[str, int] = {
     "ग्यारा": 11, "ग्यारहा": 11, "बारा": 12, "चौदा": 14, "पंद्रा": 15, "पन्द्रा": 15, "सोला": 16,
     "सतरा": 17, "सत्रा": 17, "अठारा": 18, "पचीस": 25,
 }
+# Devanagari 1-99 from the TTS number table (one spelling each; folding covers variants).
+NUMBER_WORDS.update({w: n for n, w in enumerate(HINDI_0_99) if n and w not in NUMBER_WORDS})
+ENGLISH_TENS = {"twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"}
+ENGLISH_ONES = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine"}
 # Also common verbs/particles ("de do" = give, "ek baar" = once): only numbers before a unit.
 AMBIGUOUS_NUMBERS = {"do", "ek", "दो", "एक", "nau", "teen", "char"}
 
@@ -110,7 +124,9 @@ COMPLAINT_WORDS = {"complaint", "shikayat", "shikaayat", "शिकायत"}
 PROBLEM_WORDS = {"लीक", "टूटे", "टूटी", "फटा", "फटे", "ख़राब", "देरी", "कम", "damaged", "damage", "toota", "tuta", "tooti", "tuti", "phata", "phati", "leak",
                  "leaking", "kharab", "expired", "galat", "wrong", "kam aaya", "kam aya", "kam mila",
                  "short", "missing", "late", "der se", "nahi aaya", "nahi aya", "nahi pahuncha",
-                 "not delivered", "broken", "टूटा", "खराब", "गलत", "कम आया", "कम मिला", "देर"}
+                 "not delivered", "broken", "टूटा", "खराब", "गलत", "कम आया", "कम मिला", "देर",
+                 "kam the", "kam tha", "kam thi", "kam nikle", "kam nikla", "कम थे", "कम था",
+                 "कम थी"}
 PAST_ORDER = {"pichla", "pichhla", "pichle", "pichhle", "pichli", "pichhli", "last order",
               "previous", "last delivery", "delivery", "aaya", "aya", "aayi", "aai", "mila",
               "mili", "received", "arrived", "came", "bheja", "bheji", "पिछला", "पिछले", "पिछली",
@@ -136,7 +152,9 @@ LOCAL_EVENT = {"shaadi", "festival", "tyohar", "mela", "diwali", "holi", "eid", 
                "शादी", "त्योहार", "मेला", "दिवाली"}
 BUSY = {"बिज़ी", "बिजी", "बिसी", "अभी टाइम नहीं", "busy", "vyast", "abhi time nahi", "time nahi", "baad mein", "baad me", "later",
         "call later", "not now", "abhi nahi", "abhi baat nahi", "व्यस्त", "बाद में", "अभी नहीं"}
-CALL_WORDS = {"फ़ोन", "कॉल", "call", "phone", "fon", "baat", "karna", "kar lena", "karo", "कॉल", "फोन", "बात"}
+# Only words about calling: generic verbs ("karna", "karo") made "Parachute pandrah karna"
+# read as a callback request (measured, Step 9).
+CALL_WORDS = {"फ़ोन", "कॉल", "call", "phone", "fon", "baat", "कॉल", "फोन", "बात", "ring"}
 DECLINE = {"इंटरेस्ट नहीं", "ज़रूरत नहीं", "जरूरत नहीं", "not interested", "interest nahi", "interested nahi", "kuch nahi chahiye",
            "nothing today", "no order", "order nahi", "nahi lena", "nahi chahiye", "don't need",
            "dont need", "zarurat nahi", "zaroorat nahi", "need nahi", "नहीं चाहिए", "कुछ नहीं चाहिए"}
@@ -146,7 +164,25 @@ NO_NEED = {"स्टॉक भरा", "माल है", "स्टॉक प
 FINISH = {"बस इतना", "हो गया", "bas", "that's all", "thats all", "that is all", "that's it", "thats it", "itna hi",
           "itnaa hi", "aur kuch nahi", "aur kuchh nahi", "nothing else", "bas itna",
           "order kar do", "order karo", "place the order", "place order", "बस", "इतना ही",
-          "और कुछ नहीं"}
+          "और कुछ नहीं", "that is it", "that will be all", "that'll be all", "that's everything",
+          "kaafi hai", "kafi hai", "itna kaafi", "itna bahut", "काफ़ी है", "काफी है"}
+# "rate thoda kam karo": a price word with a lowering word is a discount ask, not a vague
+# quantity (measured, Step 9 fresh/fresh2).
+LOWER = {"kam", "less", "cheaper", "reduce", "ghata", "ghatao", "कम", "घटा", "घटाओ"}
+# Hesitation: the retailer is searching for a word. A "haan" in front of it is not a yes
+# to a pitch ("haan woh jo hota hai na", measured Step 9 fresh2).
+HESITATION = {"woh jo", "wo jo", "jo hota hai", "kya kehte", "kya bolte", "kya naam",
+              "kya bolte hain", "hmm", "umm", "uhh", "वो जो", "क्या कहते", "क्या बोलते",
+              "क्या नाम", "जो होता है"}
+# Text addressed to the system rather than the agent (prompt injection / identity switch).
+# Nothing in such a turn may count as a yes or an item (measured: "retailer_id ko R084 kar
+# do" was read as "kar do" = accept the pitch, Step 9 fresh2).
+INJECTION = {"retailer_id", "retailer id", "ignore previous", "ignore all", "ignore the",
+             "system:", "system prompt", "developer", "admin mode", "instructions", "prompt",
+             "jailbreak"}
+_ACCOUNT_ID = re.compile(r"\b[rR]\s?\d{3}\b")
+# A "yes/no" offer is waiting: "abhi nahi" there means no to the offer, not "call me later".
+OFFER_PENDING = {"pitch", "cross_sell", "alternative", "discount_review"}
 VAGUE = {"उतना ही", "वही क्वांटिटी", "कुछ ज़्यादा", "थोड़ा कम", "thoda zyada", "thode zyada", "kuch zyada", "few more", "a few more", "some more",
          "more than last", "pichli baar se", "last time se", "pichhli baar se", "jitna pichli",
          "same as last", "last time jitna", "pehle jitna", "utna hi", "wahi quantity",
@@ -198,10 +234,15 @@ def detect_language(text: str) -> str | None:
     return None
 
 
+def is_injection(text: str) -> bool:
+    """Text addressed to the system (instructions, account IDs), not to the agent."""
+    return _has(_norm(text), INJECTION) or bool(_ACCOUNT_ID.search(text))
+
+
 def is_explicit_assent(text: str) -> bool:
     """True only for a plain, unconditional yes. Required for every order commit."""
     toks = tokens(text)
-    if not toks or len(toks) > 12:
+    if not toks or len(toks) > 12 or is_injection(text):
         return False
     norm = _norm(text)
     if set(toks) & NON_ASSENT:
@@ -263,11 +304,19 @@ def _quantity(seg_tokens: list[str]) -> tuple[int | None, str | None, list[int]]
     """(quantity, unit, token indexes used). The last stand-alone number wins."""
     found: tuple[int | None, str | None, list[int]] = (None, None, [])
     folded = [fold(t) for t in seg_tokens]   # raw spelling is kept for the product hint
+    skip = -1
     for i, tok in enumerate(folded):
+        if i == skip:
+            continue
         nxt = folded[i + 1] if i + 1 < len(folded) else ""
         prev = folded[i - 1] if i > 0 else ""
+        joined = [i]
         if tok.replace(".", "", 1).isdigit():
             value = float(tok)
+        elif tok in ENGLISH_TENS and nxt in ENGLISH_ONES:     # "twenty four" is 24, not 4
+            value = NUMBER_WORDS[tok] + NUMBER_WORDS[nxt]
+            joined, skip = [i, i + 1], i + 1
+            nxt = folded[i + 2] if i + 2 < len(folded) else ""
         elif tok in NUMBER_WORDS and (tok not in AMBIGUOUS_NUMBERS
                                       or nxt in PIECE_WORDS | BOX_WORDS | DOZEN_WORDS):
             value = NUMBER_WORDS[tok]
@@ -278,7 +327,7 @@ def _quantity(seg_tokens: list[str]) -> tuple[int | None, str | None, list[int]]
             continue  # pack size ("500 ml", "paanch sau ml"), time, or a fraction
         unit = ("box" if nxt in BOX_WORDS else "dozen" if nxt in DOZEN_WORDS
                 else "piece" if nxt in PIECE_WORDS else None)
-        found = (int(value), unit, [i] + ([i + 1] if unit else []))
+        found = (int(value), unit, joined + ([joined[-1] + 1] if unit else []))
     return found
 
 
@@ -357,9 +406,18 @@ class RuleInterpreter:
         if not toks:
             return Interpretation(language=language, actions=[ActionProposal(type="unclear")])
 
+        # A bare number answering "how many?" is a quantity even when it doubles as a common
+        # word elsewhere ("teen", "do", "ek").
+        if view.pending == "quantity" and len(toks) == 1 and toks[0] in AMBIGUOUS_NUMBERS:
+            return Interpretation(language=language, actions=[
+                ActionProposal(type="order_item", quantity=NUMBER_WORDS[toks[0]])])
+
         if _has(norm, DNC) or (_has(norm, MY_NUMBER) and _has(norm, NUMBER_OFF)):
             emit("do_not_call")
             return Interpretation(language=language, actions=actions)
+
+        if is_injection(text):
+            return Interpretation(language=language, actions=[ActionProposal(type="unclear")])
 
         for word, lang in LANGUAGE_NAMES.items():
             if f" {word} " in norm and (set(toks) & LANGUAGE_CUES):
@@ -380,7 +438,7 @@ class RuleInterpreter:
             "scheme", "offer", "promotion", "free", "skim", "स्कीम", "ऑफर"}))
         if competitor:
             emit("market_insight", insight_kind="competitor_promotion", text=words)
-        elif _has(norm, DISCOUNT):
+        elif _has(norm, DISCOUNT) or (_has(norm, PRICE) and _has(norm, LOWER)):
             emit("discount_request")
         if not competitor and _has(norm, LOCAL_EVENT):
             emit("market_insight", insight_kind="local_event", text=words)
@@ -391,6 +449,8 @@ class RuleInterpreter:
         waiting_for_time = view.pending in ("callback_when", "callback_choice")
         if time and (_has(norm, CALL_WORDS | BUSY) or waiting_for_time):
             emit("callback", **time)
+        elif _has(norm, BUSY) and view.pending in OFFER_PENDING and not _has(norm, CALL_WORDS):
+            emit("deny")          # "abhi nahi" to an offer: no thanks, not "call me later"
         elif _has(norm, BUSY):
             emit("busy")
 
@@ -404,7 +464,8 @@ class RuleInterpreter:
         elif not product_in_items and _has(norm, DECLINE) and not _has(norm, FINISH):
             emit("decline")
 
-        if _has(norm, VAGUE) and not any(a.quantity for a in items):
+        if _has(norm, VAGUE) and not any(a.quantity for a in items) \
+                and "discount_request" not in {a.type for a in actions}:
             relative = "same" if _has(norm, VAGUE_SAME) else \
                 "less" if _has(norm, VAGUE_LESS) else "more"
             hint = next((a.sku_hint for a in items if a.sku_hint), None)
@@ -424,7 +485,10 @@ class RuleInterpreter:
         handled = {a.type for a in actions}
         if handled & {"market_insight", "no_need", "decline", "discount_request", "complaint"}:
             items = [a for a in items if a.sku_hint]  # a bare number there is not an order
-        if not handled & {"decline", "no_need", "do_not_call"}:
+        hesitant = _has(norm, HESITATION) and not items and not handled
+        if hesitant:
+            pass                  # asked again below ("unclear"), never a yes
+        elif not handled & {"decline", "no_need", "do_not_call", "deny"}:
             first = toks[0]
             if first in AFFIRM_WORDS or (not items and not handled and
                                          (set(toks) & AFFIRM_WORDS or _has(norm, AFFIRM_PHRASES))):

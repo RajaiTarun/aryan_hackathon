@@ -937,9 +937,13 @@ class ConversationController:
 
     def _do_callback(self, a: ActionProposal) -> None:
         p = self.pending
-        if p and p.kind == "callback_choice" and a.day and a.hour is None and a.in_minutes is None:
+        if p and p.kind == "callback_choice" and a.in_minutes is None \
+                and (a.day or a.hour is not None):
+            # The retailer named one of the offered slots ("aaj", "6 baje", "kal 5 baje").
             now = self._clock.now()
-            picks = [o for o in p.options if (o.date() - now.date()).days == (a.day == "tomorrow")]
+            picks = [o for o in p.options
+                     if (a.day is None or (o.date() - now.date()).days == (a.day == "tomorrow"))
+                     and (a.hour is None or (o.hour == a.hour and a.minute in (None, o.minute)))]
             if len(picks) == 1:
                 self.pending = None
                 return self._record_callback(picks[0])

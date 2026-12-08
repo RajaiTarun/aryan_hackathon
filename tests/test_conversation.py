@@ -406,3 +406,13 @@ def test_scheduler_started_call_runs_through_controller(db_conn, clock):
     c.handle("haan ji")
     t = c.handle("haan")
     assert "Saffola Oats 1 kg" in t.reply      # R062's own overdue items, not another shop's
+
+
+def test_naming_one_offered_callback_slot_by_hour_books_it(call):
+    c = call()
+    c.say("haan ji")
+    t = c.say("abhi busy hoon, 5 baje ke baad call karna")
+    assert "18:00" in t.reply and "17:00" in t.reply
+    t = c.say("6 baje")                       # matches today 18:00 only
+    assert t.outcome == "callback_scheduled"
+    assert c.conn.execute("SELECT scheduled_at FROM callbacks").fetchone()[0] == "2026-11-20T18:00:00+05:30"

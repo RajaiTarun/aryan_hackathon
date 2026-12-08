@@ -67,6 +67,7 @@ _HI_0_99 = (
     "चौरासी पचासी छियासी सत्तासी अट्ठासी नवासी नब्बे इक्यानबे बानबे तिरानबे चौरानबे पचानबे "
     "छियानबे सत्तानबे अट्ठानबे निन्यानबे").split()
 assert len(_HI_0_99) == 100
+HINDI_0_99 = _HI_0_99   # also used by the rule interpreter to read spoken numbers
 
 _EN_0_19 = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
             "fourteen fifteen sixteen seventeen eighteen nineteen").split()
