@@ -53,6 +53,29 @@ The model only proposes typed actions; code resolves products, checks stock and 
 every reply from templates and commits only after a fully played summary plus an explicit,
 unconditional "yes" (checked deterministically, whatever the model said).
 
+## Browser demo (Step 8)
+
+```bash
+.venv/bin/python scripts/serve.py --config config/ollama.toml --fresh   # full voice
+.venv/bin/python scripts/serve.py --text-only                           # typed input only
+```
+
+Open http://127.0.0.1:8000 (the microphone needs localhost or HTTPS; use headphones).
+
+- **Call view:** start an outbound call from the scheduler's eligible queue, or an inbound call
+  from a simulated retailer account. Hold *Hold to talk* (or the space bar) to speak, or type.
+  The transcript, cart, call state and per-turn latency are shown. *Stop audio* or talking over
+  the agent cancels an order summary; it is then read again in full before a "yes" can confirm.
+- **Operator view:** orders (with distributor outbox), calls with transcripts, callbacks,
+  complaints/escalations, insights, do-not-call list, voice latency across calls, latest audit
+  events; set the simulated time; reset the demo data.
+
+The server works on `data/runtime.db`, a copy of the imported `data/marico.db` (`--fresh`
+re-copies it; the source is never written). One call at a time; one WebSocket per browser
+carries JSON control messages plus binary WAV audio (16 kHz utterances up, one TTS sentence per
+frame down). Leaving the page ends the call with no order. It binds to 127.0.0.1 only unless
+`--allow-remote` is given, because the demo admin endpoints have no authentication.
+
 ## Voice (Step 7)
 
 Pipeline per retailer utterance: faster-whisper `small` (CPU INT8, greedy, session language,
@@ -125,4 +148,5 @@ Kokoro Hindi intelligibility still needs a human listening check (`LISTEN_CHECKL
 | 5 | Recommendation policy (own history, stock caps, cross-sell/trade-up, cohort fallback), explanation fidelity | Done |
 | 6 | Text conversation controller: rules + LLM interpreters, grounded templates, CS01–CS19 text tests | Done |
 | 7 | Voice adapters: STT, local LLM server, TTS, confidence gate, latency/VRAM measurement tooling | Done (laptop measurement pending) |
-| 8 | FastAPI server + browser UI (WebSocket audio, playback events, stop/barge-in) | Next |
+| 8 | FastAPI server + browser UI (WebSocket audio, playback events, stop/barge-in), operator view | Done |
+| 9 | Laptop run and measurements, scenario regressions, language matrix, privacy checks | Next |

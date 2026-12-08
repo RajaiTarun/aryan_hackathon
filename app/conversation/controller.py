@@ -138,6 +138,7 @@ class ConversationController:
         self.failures = 0
         self.deferred: list[ActionProposal] = []
         self.last_agent_text = ""
+        self._last_cart: Cart | None = None
         self._seq = conn.execute("SELECT COALESCE(MAX(seq), 0) FROM conversation_turns "
                                  "WHERE session_id = ?", (session_id,)).fetchone()[0]
         self._reset_turn()
@@ -218,6 +219,21 @@ class ConversationController:
         if self.summary and self.summary.utterance_id == utterance_id \
                 and self.summary.generation == generation and not self.closed:
             self._cancel_summary("client_cancel")
+        return self._emit(log=False)
+
+    def hangup(self, reason: str = "client_hangup") -> Turn:
+        """The retailer ended the call (hang-up button or disconnect).
+
+        A summary still playing is cancelled first, so a late ``playback_finished`` or "yes"
+        can never commit. The call closes without an order (or as a recorded complaint).
+        """
+        self._reset_turn()
+        if self.closed:
+            return self._emit(log=False)
+        if self.summary is not None:
+            self._cancel_summary(reason)
+        self._log("system", f"[call ended by retailer: {reason}]")
+        self._close("no_order")
         return self._emit(log=False)
 
     def view(self) -> DialogueView:
@@ -358,12 +374,16 @@ class ConversationController:
         return self._sessions.get(self.session_id).identity_verified
 
     def _cart(self) -> Cart | None:
-        if self.closed and self.outcome == "wrong_party":
-            return None
+        if self.closed:
+            # The session is closed: scoped reads are (correctly) refused and audited as
+            # access_denied, so show the last cart read while open (none for a wrong party).
+            return None if self.outcome == "wrong_party" else self._last_cart
         try:
-            return self.cart.cart() if self._verified() else None
+            cart = self.cart.cart() if self._verified() else None
         except BusinessError:
             return None
+        self._last_cart = cart
+        return cart
 
     def _name(self, sku: str) -> str:
         return self._catalogue.get(sku).display_name

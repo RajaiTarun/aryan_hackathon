@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marico retail assistant — demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Retail sales assistant <span class="tag">prototype · synthetic data</span></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="call" role="tab" aria-selected="true">Call</button>
+      <button class="tab" data-view="operator" role="tab" aria-selected="false">Operator</button>
+    </nav>
+    <div class="status" id="status">connecting…</div>
+  </header>
+
+  <main>
+    <!-- ======================================================= call view -->
+    <section id="view-call" class="view active">
+      <aside class="panel start">
+        <h2>Start a call</h2>
+        <div class="segmented" role="radiogroup" aria-label="Call type">
+          <label><input type="radio" name="mode" value="outbound" checked> Outbound (agent calls)</label>
+          <label><input type="radio" name="mode" value="inbound"> Inbound (retailer calls)</label>
+        </div>
+
+        <div id="outbound-pick">
+          <p class="hint">Eligible now, ranked by the scheduler. Others are not callable by the AI.</p>
+          <ol id="queue" class="queue"></ol>
+          <details>
+            <summary>Not callable now (<span id="not-callable-count">0</span>)</summary>
+            <ul id="not-callable" class="plain small"></ul>
+          </details>
+        </div>
+
+        <div id="inbound-pick" hidden>
+          <p class="hint">Simulated signed-in retailer account (demo authentication, not production).</p>
+          <select id="account" aria-label="Retailer account"></select>
+        </div>
+
+        <div class="row">
+          <button id="start" class="primary">Start call</button>
+          <button id="hangup" class="danger" disabled>Hang up</button>
+        </div>
+        <p id="start-error" class="error" role="alert"></p>
+      </aside>
+
+      <section class="panel conversation">
+        <div class="conv-head">
+          <h2 id="call-title">No active call</h2>
+          <span id="speaking" class="pill" hidden>agent speaking</span>
+          <span id="busy" class="pill busy" hidden>thinking…</span>
+        </div>
+        <ol id="transcript" class="transcript" aria-live="polite"></ol>
+
+        <div class="controls">
+          <button id="talk" class="talk" disabled
+                  title="Hold to talk (or hold the space bar). Release to send.">
+            <span class="dot"></span> Hold to talk
+          </button>
+          <button id="stop" disabled title="Stop the agent's audio. A stopped summary is read again in full before any yes counts.">Stop audio</button>
+          <div id="level" class="level" aria-hidden="true"><div></div></div>
+        </div>
+        <form id="typed" class="typed" autocomplete="off">
+          <input id="typed-text" placeholder="…or type what the retailer says" disabled maxlength="500">
+          <button type="submit" disabled id="typed-send">Send</button>
+        </form>
+        <p class="hint small">Use headphones. Audio is processed locally and not stored.</p>
+      </section>
+
+      <aside class="panel side">
+        <h2>Call state</h2>
+        <dl class="kv">
+          <dt>State</dt><dd id="state">—</dd>
+          <dt>Language</dt><dd id="language">—</dd>
+          <dt>Summary</dt><dd id="summary-status">—</dd>
+          <dt>Outcome</dt><dd id="outcome">—</dd>
+        </dl>
+        <h2>Cart <span id="cart-version" class="muted small"></span></h2>
+        <table class="cart"><tbody id="cart"></tbody></table>
+        <p class="total">Total <strong id="cart-total">—</strong></p>
+        <h2>Last turn latency</h2>
+        <dl class="kv" id="latency">
+          <dt>Speech → text</dt><dd id="lat-stt">—</dd>
+          <dt>Understanding + rules</dt><dd id="lat-ctl">—</dd>
+          <dt>First audio</dt><dd id="lat-first">—</dd>
+        </dl>
+        <p class="hint small">Measured on this machine from the end of your utterance.</p>
+      </aside>
+    </section>
+
+    <!-- ======================================================= operator view -->
+    <section id="view-operator" class="view">
+      <div class="op-bar">
+        <span>Simulated time <strong id="op-time">—</strong></span>
+        <input id="op-time-input" type="datetime-local" aria-label="Simulated time">
+        <button id="op-time-set">Set time</button>
+        <button id="op-refresh">Refresh</button>
+        <span class="spacer"></span>
+        <button id="op-reset" class="danger">Reset demo data</button>
+      </div>
+      <p class="hint">Demo operator (admin) view for this local prototype: synthetic records only.</p>
+      <div class="op-grid">
+        <section class="panel"><h2>Orders <span class="muted small" id="op-outbox"></span></h2><div id="op-orders"></div></section>
+        <section class="panel"><h2>Calls</h2><div id="op-sessions"></div></section>
+        <section class="panel"><h2>Callbacks</h2><div id="op-callbacks"></div></section>
+        <section class="panel"><h2>Complaints &amp; escalations</h2><div id="op-tickets"></div></section>
+        <section class="panel"><h2>Market insights</h2><div id="op-insights"></div></section>
+        <section class="panel"><h2>Do not call</h2><div id="op-dnc"></div></section>
+        <section class="panel"><h2>Voice latency (all calls)</h2><div id="op-latency"></div></section>
+        <section class="panel"><h2>Audit (latest)</h2><div id="op-audit"></div></section>
+      </div>
+      <dialog id="transcript-dialog">
+        <h2 id="td-title">Transcript</h2>
+        <ol id="td-body" class="transcript"></ol>
+        <form method="dialog"><button>Close</button></form>
+      </dialog>
+    </section>
+  </main>
+
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>
