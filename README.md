@@ -30,6 +30,13 @@ Re-running the import is the reset: it rebuilds simulated stock and all state fr
 .venv/bin/python scripts/call_plan.py --at 2026-11-20T17:00 --languages Hindi
 ```
 
+## Recommendations
+
+```bash
+# Primary/cross-sell picks, suppressions and explanation fidelity (read-only, in-memory copy)
+.venv/bin/python scripts/recommendations.py R063 R084 R062 --mode standard
+```
+
 ## Tests
 
 ```bash
@@ -44,6 +51,6 @@ Re-running the import is the reset: it rebuilds simulated stock and all state fr
 | 2 | Catalogue/SKU resolution, mapped stock, pricing, session scoping | Done |
 | 3 | Cart, versioned summary, playback-gated confirmation, order commit, distributor outbox | Done |
 | 4 | Scheduling, eligibility, callbacks, complaint/escalation/insight/DNC outcomes | Done |
-| 5 | Statistical recommendation policy | Next |
-| 6 | Text conversation controller (LLM interface) | Planned |
+| 5 | Recommendation policy (own history, stock caps, cross-sell/trade-up, cohort fallback), explanation fidelity | Done |
+| 6 | Text conversation controller (LLM interface) | Next |
 | 7 | Voice adapters (RTX laptop) | Planned |

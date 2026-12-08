@@ -229,3 +229,14 @@ CREATE TABLE insights (
     text        TEXT NOT NULL,
     created_at  TEXT NOT NULL
 );
+
+-- Recommendation feedback (Step 5): drives the 30-day same-SKU rejection cooldown.
+CREATE TABLE recommendation_events (
+    event_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    retailer_id TEXT NOT NULL REFERENCES retailers(retailer_id),
+    session_id  TEXT NOT NULL REFERENCES sessions(session_id),
+    sku_id      TEXT NOT NULL REFERENCES products(sku_id),
+    kind        TEXT NOT NULL CHECK (kind IN ('offered', 'accepted', 'rejected')),
+    at          TEXT NOT NULL
+);
+CREATE INDEX ix_reco_events ON recommendation_events(retailer_id, sku_id, kind, at);
