@@ -240,3 +240,14 @@ CREATE TABLE recommendation_events (
     at          TEXT NOT NULL
 );
 CREATE INDEX ix_reco_events ON recommendation_events(retailer_id, sku_id, kind, at);
+
+-- Conversation transcript (Step 6): text only, synthetic records; no audio is stored.
+CREATE TABLE conversation_turns (
+    session_id TEXT NOT NULL REFERENCES sessions(session_id),
+    seq        INTEGER NOT NULL,
+    speaker    TEXT NOT NULL CHECK (speaker IN ('retailer', 'agent', 'system')),
+    text       TEXT NOT NULL,
+    meta_json  TEXT NOT NULL DEFAULT '{}',
+    at         TEXT NOT NULL,
+    PRIMARY KEY (session_id, seq)
+);

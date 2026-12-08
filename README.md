@@ -37,6 +37,22 @@ Re-running the import is the reset: it rebuilds simulated stock and all state fr
 .venv/bin/python scripts/recommendations.py R063 R084 R062 --mode standard
 ```
 
+## Text call simulator
+
+```bash
+# Outbound call through scheduler eligibility (in-memory copy of the DB; add --persist to write)
+.venv/bin/python scripts/chat.py --retailer R063
+# Retailer-initiated call (no sales pitch); scripted input, one utterance per line
+.venv/bin/python scripts/chat.py --retailer R063 --inbound
+.venv/bin/python scripts/chat.py --retailer R063 --script my_call.txt
+```
+
+The interpreter is chosen in `config/demo.toml`: `provider = "rules"` (deterministic, offline)
+or `"openai_compatible"` for a local `llama-server`/Ollama endpoint (e.g. Qwen3-4B Q4 GGUF).
+The model only proposes typed actions; code resolves products, checks stock and price, writes
+every reply from templates and commits only after a fully played summary plus an explicit,
+unconditional "yes" (checked deterministically, whatever the model said).
+
 ## Tests
 
 ```bash
@@ -52,5 +68,5 @@ Re-running the import is the reset: it rebuilds simulated stock and all state fr
 | 3 | Cart, versioned summary, playback-gated confirmation, order commit, distributor outbox | Done |
 | 4 | Scheduling, eligibility, callbacks, complaint/escalation/insight/DNC outcomes | Done |
 | 5 | Recommendation policy (own history, stock caps, cross-sell/trade-up, cohort fallback), explanation fidelity | Done |
-| 6 | Text conversation controller (LLM interface) | Next |
-| 7 | Voice adapters (RTX laptop) | Planned |
+| 6 | Text conversation controller: rules + LLM interpreters, grounded templates, CS01–CS19 text tests | Done |
+| 7 | Voice adapters (RTX laptop): STT, local LLM server, TTS, latency/VRAM measurement | Next |

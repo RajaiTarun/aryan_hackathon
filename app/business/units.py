@@ -24,10 +24,15 @@ class PackOption(BaseModel):
     feasible: bool                # every line within mapped distributor stock
 
 
-def volume_options(scope: RetailerScope, product_name: str, total_ml: float) -> list[PackOption]:
-    """Exact pack combinations for a liquid volume of one product line, default first."""
+def volume_options(scope: RetailerScope, product_name: str, total_ml: float,
+                   unit: str = "ml") -> list[PackOption]:
+    """Exact pack combinations for a total volume (ml) or weight (g) of one product line.
+
+    Only liquids have a README default (1-litre packs); weights are always offered as
+    explicit options. Default first, then by total price.
+    """
     packs = sorted((p for p in scope._catalogue.all()
-                    if p.product_name == product_name and p.pack_unit == "ml" and p.pack_amount),
+                    if p.product_name == product_name and p.pack_unit == unit and p.pack_amount),
                    key=lambda p: p.pack_amount, reverse=True)
     if not packs or total_ml <= 0:
         return []
@@ -49,7 +54,7 @@ def volume_options(scope: RetailerScope, product_name: str, total_ml: float) -> 
     pack_ml = {p.sku_id: p.pack_amount for p in packs}
     options = []
     for lines in combos:
-        is_default = len(lines) == 1 and pack_ml[lines[0][0]] == DEFAULT_PACK_ML
+        is_default = unit == "ml" and len(lines) == 1 and pack_ml[lines[0][0]] == DEFAULT_PACK_ML
         options.append(PackOption(
             lines=lines,
             total_paise=sum(line_total_paise(price[s], n) for s, n in lines),

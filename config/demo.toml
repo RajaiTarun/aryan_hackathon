@@ -1,0 +1,20 @@
+# Demo configuration (plan V5 §3). Freeze one configuration for the demo.
+
+[llm]
+# "rules" = deterministic offline interpreter (no model). Switch to "openai_compatible"
+# once llama-server / Ollama is running on the demo laptop with Qwen3-4B Q4 GGUF, e.g.
+#   llama-server -m Qwen3-4B-Q4_K_M.gguf -ngl 99 -c 4096 --port 8080
+provider = "rules"
+base_url = "http://127.0.0.1:8080/v1"
+model = "qwen3-4b"
+timeout_s = 20.0
+temperature = 0.0
+max_tokens = 256
+json_mode = "json_schema"   # llama-server and Ollama >= 0.5 support schema-constrained output
+fast_path = true            # plain yes/no handled without a model call
+on_failure = "rules"        # invalid/failed model output -> rule interpreter, never an order
+max_retries = 1
+
+[policy]
+# Preferred languages verified end to end for AI calls (update from the language matrix).
+ai_languages = ["Hindi"]
