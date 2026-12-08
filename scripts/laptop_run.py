@@ -163,8 +163,9 @@ def main(argv: list[str] | None = None) -> int:
         run("pytest", [PY, "-m", "pytest", "-q"], steps)
     acc = None
     if "acceptance" not in skip:
+        label = "laptop" if shutil.which("nvidia-smi") else "dev_machine"
         out = run("acceptance", [PY, "scripts/acceptance.py", "--config", cfg, "--label",
-                                 "laptop"], steps)
+                                 label, "--out", str(args.out / "acceptance")], steps)
         path = written_json(out)
         acc = json.loads(path.read_text(encoding="utf-8")) if path and path.is_file() else None
     synth = real = None
