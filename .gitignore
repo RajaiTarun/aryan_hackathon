@@ -40,3 +40,5 @@ results/voice_calls.jsonl
 
 # Office lock files
 ~$*
+results/dev_machine/
+results/ollama.log

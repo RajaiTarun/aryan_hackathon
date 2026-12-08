@@ -36,3 +36,10 @@ def test_summary_never_contains_a_host_name():
          "voice_real": None}
     text = render(s)
     assert "host" not in text.lower().replace("host and user names are not recorded", "")
+
+
+def test_a_machine_without_nvidia_is_labelled_not_the_target_laptop():
+    s = {"when": "2026-12-09T10:00:00", "machine": {"platform": "macOS"}, "steps": [],
+         "target_laptop": False, "gates": gates(None, None, None), "acceptance": None,
+         "voice_synthetic": None, "voice_real": None}
+    assert "NOT the target laptop" in render(s)

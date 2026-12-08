@@ -189,7 +189,17 @@ plus the saved acceptance results:
 
 ## Laptop run and demo readiness (Step 10)
 
-On the RTX laptop, after the setup above:
+**One click (macOS / Linux):** `bash scripts/one_click.sh`. It needs `uv` and Ollama
+installed, then does everything in this section on its own:
+- the Python environment, the database and the Ollama model;
+- the voice check;
+- your recordings, if you agree when asked;
+- the measurement run.
+
+It is safe to re-run. On a machine without an NVIDIA GPU it writes `results/dev_machine/`,
+labelled *not the target laptop*.
+
+Step by step, on the RTX laptop, after the setup above:
 
 ```bash
 python scripts/record_fixtures.py --speaker tester1              # real speech, optional but needed for accuracy
