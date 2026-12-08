@@ -339,6 +339,12 @@ def reconcile(llm: Interpretation, rules: Interpretation, text: str) -> tuple[In
             notes.append("vague_added")
         elif bare:
             notes.append("vague_bare_item_dropped")
+        # Keep the product the retailer named: a vague quantity without one makes the agent
+        # ask "which product?" for a product already said (measured, CS11 fresh2).
+        hint = next((a.sku_hint for a in bare if a.sku_hint), None) or rule_vague.sku_hint
+        if hint:
+            fixed = [a.model_copy(update={"sku_hint": hint})
+                     if a.type == "vague_quantity" and not a.sku_hint else a for a in fixed]
     if any(a.type == "wrong_party" for a in fixed) and "wrong_party" not in rule_types:
         fixed = [a for a in fixed if a.type != "wrong_party"] or list(rules.actions)
         notes.append("wrong_party_not_spoken")

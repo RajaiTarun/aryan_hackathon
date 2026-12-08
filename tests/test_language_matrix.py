@@ -17,3 +17,8 @@ def test_matrix_claims_only_what_components_support(imported_db, tmp_path):
     assert rows["Hindi"]["routing"] == "AI calls"
     assert rows["Hindi"]["status"] == "not tested"            # no evidence given -> no claim
     assert "Text passes are not voice passes" in render(m)
+
+
+def test_voice_verified_counts_only_with_text_evidence(imported_db, tmp_path):
+    m = build(imported_db, tmp_path / "missing.toml", tmp_path, frozenset({"Hindi"}))
+    assert m["verified_end_to_end_retailers"] == 0     # no acceptance results -> no claim

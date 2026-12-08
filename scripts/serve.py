@@ -5,7 +5,11 @@ Usage:
   python scripts/serve.py --text-only                          # typed input, silent agent audio
 Options: --db data/marico.db (imported source, never written), --runtime-db data/runtime.db
 (the demo's working copy), --fresh (start from a clean copy), --at 2026-11-20T17:00,
---host 127.0.0.1, --port 8000.
+--host 127.0.0.1, --port 8000, --offline (never download models: fail fast if a model is not
+cached), --no-warmup.
+
+Before serving, one warm-up pass runs TTS -> STT -> LLM so the first call is not cold, and
+prints a WARNING if the LLM server is unreachable (turns would silently use the rules).
 
 The microphone needs localhost (or HTTPS). Keep the default host: the demo admin endpoints
 (reset, simulated time) have no authentication.
@@ -14,6 +18,7 @@ The microphone needs localhost (or HTTPS). Keep the default host: the demo admin
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -25,6 +30,7 @@ from app.clock import IST, SimClock  # noqa: E402
 from app.config import build_stt, build_tts, load_config  # noqa: E402
 from app.server.main import create_app  # noqa: E402
 from app.server.runtime import DemoRuntime, open_runtime_db  # noqa: E402
+from app.server.warmup import warm_up  # noqa: E402
 from app.voice.tts import SilentTTS  # noqa: E402
 
 
@@ -38,6 +44,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--text-only", action="store_true")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--offline", action="store_true",
+                    help="use cached models only (no network during the demo)")
+    ap.add_argument("--no-warmup", action="store_true")
     ap.add_argument("--allow-remote", action="store_true",
                     help="bind to a non-local host anyway (no authentication: trusted networks only)")
     args = ap.parse_args(argv)
@@ -45,6 +54,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.host not in ("127.0.0.1", "localhost", "::1") and not args.allow_remote:
         print("refusing to bind to a non-local host without --allow-remote (no authentication)")
         return 2
+    if args.offline:   # read by huggingface_hub when the models are first imported
+        os.environ["HF_HUB_OFFLINE"] = "1"
+        os.environ["TRANSFORMERS_OFFLINE"] = "1"
     config = load_config(args.config)
 
     def factory() -> DemoRuntime:
@@ -56,6 +68,9 @@ def main(argv: list[str] | None = None) -> int:
             print("loading speech models (once)...")
             stt, confidence = build_stt(config.stt)
             tts = build_tts(config.tts)
+        if not args.no_warmup:
+            for line in warm_up(config, stt=stt, tts=None if args.text_only else tts).lines():
+                print(line)
         return DemoRuntime(conn, config, source_db=args.db, clock=clock, stt=stt, tts=tts,
                            confidence=confidence)
 

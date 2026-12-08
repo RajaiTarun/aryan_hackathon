@@ -43,6 +43,10 @@ function onJson(msg) {
       break;
     case "turn":
       setBusy(false);
+      if ((msg.llm_fallbacks || 0) !== (status.llm_fallbacks || 0)) {
+        status.llm_fallbacks = msg.llm_fallbacks;
+        renderStatus();
+      }
       if (msg.kind === "opening") startedCall(msg);
       renderTurn(msg);
       if (msg.audio_segments > 0) beginPlayback(msg);
@@ -74,6 +78,7 @@ function renderStatus() {
   let warn = "";
   if (!status.voice_input) warn += '<br><span class="warn">voice input unavailable: typed input only</span>';
   if (status.tts === "silent") warn += '<br><span class="warn">agent audio off (silent, timed playback)</span>';
+  if (status.llm_fallbacks > 0) warn += `<br><span class="warn">LLM failed on ${status.llm_fallbacks} turn(s): the rule interpreter answered (check the LLM server)</span>`;
   $("status").innerHTML = parts.join(" · ") + warn;
 }
 

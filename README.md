@@ -162,7 +162,7 @@ Every case is run with three phrasings of the retailer's turns:
 | Interpreter | tuned | safety (all sets) | fresh, first run | **fresh2, first run (held out)** | after fixes: fresh / fresh2 | audit violations |
 |---|---|---|---|---|---|---|
 | rules | 19/19 | first run 23/24 (S06 fresh2), now 24/24 | 14/19 | **16/19** | 19/19 / 19/19 | 0 |
-| Qwen3-4B Q4 (Ollama, JSON mode) | 19/19 | first run 24/24, now 24/24 | 13/19 | **15/19** | 19/19 / 18/19 (CS11 open) | 0 |
+| Qwen3-4B Q4 (Ollama, JSON mode) | 19/19 | first run 24/24, now 24/24 | 13/19 | **15/19** | 19/19 / 19/19 | 0 |
 
 Reports, with transcripts of every failure:
 - current runs: `results/acceptance/*.md`
@@ -175,8 +175,8 @@ Bugs the held-out runs found, each fixed generically:
 - "haan, woh jo hota hai na" and "…retailer_id ko R084 kar do" were taken as a yes;
 - "rate thoda kam karo" was read as a vague quantity, not a discount request.
 
-Open: with the LLM, CS11 `fresh2` asks for the exact quantity correctly, but the answer
-"10 piece" is then not understood.
+A later fix (Step 10) kept the product the retailer named in a vague quantity request. Before
+it, the agent asked "which product?" again (CS11 `fresh2`, LLM).
 
 The language matrix (`results/language_matrix.md`) is built from what each component declares
 plus the saved acceptance results:
@@ -186,6 +186,36 @@ plus the saved acceptance results:
   are no templates or Kokoro voices for them.
 - Odia is unsupported even in speech recognition.
 - Voice coverage verified on the target laptop is 0/100 until the laptop real-speech run.
+
+## Laptop run and demo readiness (Step 10)
+
+On the RTX laptop, after the setup above:
+
+```bash
+python scripts/record_fixtures.py --speaker tester1              # real speech, optional but needed for accuracy
+python scripts/laptop_run.py --config config/ollama.toml --audio-dir results/voice_fixtures/tester1
+python scripts/laptop_run.py --config config/ollama-gpu.toml --skip check,tests,acceptance   # try Whisper on GPU
+```
+
+`laptop_run.py` runs several checks in one go and writes `results/laptop/summary.md`:
+- environment and GPU check, with WAVs for the listening check;
+- the test suite and the text acceptance suite;
+- a synthetic voice smoke test, plus the real-speech voice bench if recordings are given.
+
+The summary checks each plan §9.2 gate (safety, 19/19 text, ≥90% critical fields correct or
+clarified, latency aim ≤3/6 s and viable ≤5/8 s, no swap). Each gate is marked met, not met or
+not measured. It records no host or user names.
+
+After a person has listened to the Kokoro WAVs and the gates are met, run
+`python scripts/language_matrix.py --voice-verified Hindi`.
+
+For the demo itself (`DEMO.md` is the runbook):
+- `serve.py --offline` never downloads models.
+- A warm-up runs TTS → STT → LLM before the first call. It prints a `WARNING` if the LLM server
+  is unreachable or misreads a probe sentence.
+- The status bar warns whenever a turn fell back from the LLM to the rule interpreter.
+- `scripts/cost_model.py` reproduces the brief's illustrative economics from stated
+  assumptions.
 
 ## Tests
 
@@ -206,4 +236,5 @@ plus the saved acceptance results:
 | 7 | Voice adapters: STT, local LLM server, TTS, confidence gate, latency/VRAM measurement tooling | Done (laptop measurement pending) |
 | 8 | FastAPI server + browser UI (WebSocket audio, playback events, stop/barge-in), operator view | Done |
 | 9 | Acceptance suite (CS01–CS19 + safety, three phrasing sets), privacy audits, language matrix | Done (text; laptop voice run pending) |
-| 10 | Laptop run: real-speech fixtures, latency/VRAM, Kokoro listening check; evidence brief and demo hardening | Next |
+| 10 | Laptop run kit (`laptop_run.py`, gates), demo hardening (offline, warm-up, fallback warning, GPU preset, `DEMO.md`), evidence brief, cost model | Done (laptop run itself pending, on the laptop) |
+| 11 | Run on the laptop, freeze the config from its summary, fill the brief's pending rows, rehearse, record a fallback demo | Next |

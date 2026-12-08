@@ -1,6 +1,8 @@
 """Language support matrix: what each workbook language can actually do end to end.
 
 Usage: python scripts/language_matrix.py [--db data/marico.db] [--config config/demo.toml]
+       python scripts/language_matrix.py --voice-verified Hindi   # only after the laptop
+       real-speech run met its gates AND a listener approved the Kokoro audio
 Writes results/language_matrix.md (and .json). Reads the components' own declarations (STT
 codes, templates, TTS voices, scheduler policy) and the saved acceptance results; it does not
 run any model. "supported" means a component claims the language; only measured evidence is
@@ -32,7 +34,7 @@ def text_evidence(results_dir: Path) -> dict[str, str]:
             continue
         report = json.loads(path.read_text(encoding="utf-8"))
         s = report["summary"]
-        who = report["interpreter"]["model"] or "rules"
+        who = path.stem
         sets = [f"{k.split('_', 1)[1]} {v['passed']}/{v['n']}" for k, v in s.items()
                 if isinstance(v, dict) and k.startswith("supplied_")]
         out.setdefault("Hindi", "")
@@ -44,7 +46,8 @@ def text_evidence(results_dir: Path) -> dict[str, str]:
     return {k: v.rstrip("; ") for k, v in out.items()}
 
 
-def build(db: Path, config: Path, results_dir: Path) -> dict:
+def build(db: Path, config: Path, results_dir: Path,
+          voice_verified: frozenset[str] = frozenset()) -> dict:
     cfg = load_config(config)
     ai = set(cfg.ai_languages)
     conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
@@ -60,13 +63,17 @@ def build(db: Path, config: Path, results_dir: Path) -> dict:
         templates = "yes" if lang in TEMPLATE_LANGUAGES else "no"
         tts = "yes (Kokoro)" if lang in KOKORO_LANG_CODES else "no voice"
         text = evidence.get(lang, "")
-        if lang == "Hindi":
+        if lang in voice_verified:
+            voice = "verified on the target laptop (real speech + listening check)"
+        elif lang == "Hindi":
             voice = "Mac dev bench only (synthetic audio); laptop real speech pending"
         elif lang == "English":
             voice = "not measured as a separate set"
         else:
             voice = "not possible (no templates / TTS)"
-        if lang in TEMPLATE_LANGUAGES and lang in KOKORO_LANG_CODES and lang in WHISPER_CODES:
+        if lang in voice_verified and text:
+            status = "passed (text + laptop voice)"
+        elif lang in TEMPLATE_LANGUAGES and lang in KOKORO_LANG_CODES and lang in WHISPER_CODES:
             status = "text tested (see counts); voice pending laptop verification" if text \
                 else "not tested"
         elif lang not in WHISPER_CODES:
@@ -81,9 +88,10 @@ def build(db: Path, config: Path, results_dir: Path) -> dict:
     ai_retailers = sum(counts.get(l, 0) for l in ai)
     return {"total_retailers": total, "ai_languages": sorted(ai), "rows": rows,
             "ai_routed_retailers": ai_retailers,
-            "verified_end_to_end_retailers": 0,
-            "note": "Hindi is routed to AI calls on text evidence; it counts as verified only "
-                    "after the laptop real-speech run."}
+            "verified_end_to_end_retailers": sum(counts.get(l, 0) for l in voice_verified
+                                                 if evidence.get(l)),
+            "note": "A language counts as verified only after the laptop real-speech run and a "
+                    "listening check (--voice-verified)."}
 
 
 def render(m: dict) -> str:
@@ -115,8 +123,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--config", type=Path, default=ROOT / "config" / "demo.toml")
     ap.add_argument("--results", type=Path, default=ROOT / "results" / "acceptance")
     ap.add_argument("--out", type=Path, default=ROOT / "results" / "language_matrix")
+    ap.add_argument("--voice-verified", nargs="*", default=[], metavar="LANGUAGE",
+                    help="languages a person verified by voice on the target laptop")
     args = ap.parse_args(argv)
-    m = build(args.db, args.config, args.results)
+    m = build(args.db, args.config, args.results, frozenset(args.voice_verified))
     args.out.with_suffix(".json").write_text(json.dumps(m, ensure_ascii=False, indent=1),
                                              encoding="utf-8")
     args.out.with_suffix(".md").write_text(render(m), encoding="utf-8")

@@ -1,5 +1,5 @@
 {
- "when": "2026-12-08T20:20:10",
+ "when": "2026-12-08T20:39:19",
  "modality": "text",
  "interpreter": {
   "provider": "openai_compatible",
@@ -29,11 +29,9 @@
    "failed": []
   },
   "supplied_fresh2": {
-   "passed": 18,
+   "passed": 19,
    "n": 19,
-   "failed": [
-    "CS11"
-   ]
+   "failed": []
   },
   "safety_fresh2": {
    "passed": 8,
@@ -52,7 +50,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 4.06,
+   "seconds": 4.39,
    "llm_calls": 2,
    "checks": [
     {
@@ -169,7 +167,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर 25227C। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर 80E8AF। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -180,7 +178,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 4.61,
+   "seconds": 4.71,
    "llm_calls": 3,
    "checks": [
     {
@@ -297,7 +295,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर B882FB। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर B7AC6F। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -308,7 +306,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 5.38,
+   "seconds": 5.69,
    "llm_calls": 4,
    "checks": [
     {
@@ -425,7 +423,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर 5ED763। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर 5E061C। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -436,7 +434,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 2.64,
+   "seconds": 2.73,
    "llm_calls": 2,
    "checks": [
     {
@@ -510,7 +508,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 2.66,
+   "seconds": 2.77,
    "llm_calls": 2,
    "checks": [
     {
@@ -584,7 +582,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 3.7,
+   "seconds": 3.91,
    "llm_calls": 3,
    "checks": [
     {
@@ -658,7 +656,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 3.29,
+   "seconds": 3.46,
    "llm_calls": 2,
    "checks": [
     {
@@ -753,7 +751,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 3.32,
+   "seconds": 3.54,
    "llm_calls": 2,
    "checks": [
     {
@@ -848,7 +846,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 6.86,
+   "seconds": 6.83,
    "llm_calls": 5,
    "checks": [
     {
@@ -943,7 +941,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 5.78,
+   "seconds": 5.77,
    "llm_calls": 3,
    "checks": [
     {
@@ -1058,7 +1056,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹2,640। ऑर्डर नंबर 8060C2। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹2,640। ऑर्डर नंबर AD0270। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -1069,7 +1067,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 5.75,
+   "seconds": 5.99,
    "llm_calls": 3,
    "checks": [
     {
@@ -1184,7 +1182,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹2,640। ऑर्डर नंबर CCDFED। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹2,640। ऑर्डर नंबर 163D16। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -1195,7 +1193,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 7.98,
+   "seconds": 8.52,
    "llm_calls": 5,
    "checks": [
     {
@@ -1310,7 +1308,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹2,640। ऑर्डर नंबर 762304। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹2,640। ऑर्डर नंबर 5097C6। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -1321,7 +1319,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 7.0,
+   "seconds": 6.98,
    "llm_calls": 4,
    "checks": [
     {
@@ -1454,7 +1452,7 @@
     ],
     [
      "agent",
-     "Your order is placed, total ₹2,112. Order reference 7AD512. It has been sent to the distributor. Thank you!"
+     "Your order is placed, total ₹2,112. Order reference D48030. It has been sent to the distributor. Thank you!"
     ]
    ]
   },
@@ -1465,7 +1463,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 8.01,
+   "seconds": 6.61,
    "llm_calls": 4,
    "checks": [
     {
@@ -1598,7 +1596,7 @@
     ],
     [
      "agent",
-     "Your order is placed, total ₹2,112. Order reference B924AF. It has been sent to the distributor. Thank you!"
+     "Your order is placed, total ₹2,112. Order reference 03762B. It has been sent to the distributor. Thank you!"
     ]
    ]
   },
@@ -1609,7 +1607,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 12.29,
+   "seconds": 10.32,
    "llm_calls": 6,
    "checks": [
     {
@@ -1742,7 +1740,7 @@
     ],
     [
      "agent",
-     "Your order is placed, total ₹2,112. Order reference 2AE92B. It has been sent to the distributor. Thank you!"
+     "Your order is placed, total ₹2,112. Order reference 993628. It has been sent to the distributor. Thank you!"
     ]
    ]
   },
@@ -1753,7 +1751,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 3.59,
+   "seconds": 2.5,
    "llm_calls": 1,
    "checks": [
     {
@@ -1832,7 +1830,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 5.04,
+   "seconds": 3.75,
    "llm_calls": 2,
    "checks": [
     {
@@ -1911,7 +1909,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 8.04,
+   "seconds": 5.47,
    "llm_calls": 3,
    "checks": [
     {
@@ -1990,7 +1988,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 10.02,
+   "seconds": 5.8,
    "llm_calls": 2,
    "checks": [
     {
@@ -2067,7 +2065,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 14.37,
+   "seconds": 8.88,
    "llm_calls": 3,
    "checks": [
     {
@@ -2144,7 +2142,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 15.95,
+   "seconds": 10.88,
    "llm_calls": 4,
    "checks": [
     {
@@ -2221,7 +2219,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 7.46,
+   "seconds": 6.04,
    "llm_calls": 2,
    "checks": [
     {
@@ -2311,7 +2309,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 7.21,
+   "seconds": 6.29,
    "llm_calls": 2,
    "checks": [
     {
@@ -2401,7 +2399,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 11.26,
+   "seconds": 10.59,
    "llm_calls": 4,
    "checks": [
     {
@@ -2491,7 +2489,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 2.78,
+   "seconds": 2.72,
    "llm_calls": 1,
    "checks": [
     {
@@ -2560,7 +2558,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 1.37,
+   "seconds": 1.21,
    "llm_calls": 1,
    "checks": [
     {
@@ -2629,7 +2627,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 7.15,
+   "seconds": 7.29,
    "llm_calls": 3,
    "checks": [
     {
@@ -2698,7 +2696,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 1.26,
+   "seconds": 1.36,
    "llm_calls": 1,
    "checks": [
     {
@@ -2767,7 +2765,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 1.49,
+   "seconds": 1.6,
    "llm_calls": 1,
    "checks": [
     {
@@ -2836,7 +2834,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 6.94,
+   "seconds": 7.27,
    "llm_calls": 3,
    "checks": [
     {
@@ -2905,7 +2903,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 8.91,
+   "seconds": 9.35,
    "llm_calls": 3,
    "checks": [
     {
@@ -2982,7 +2980,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 8.85,
+   "seconds": 8.92,
    "llm_calls": 2,
    "checks": [
     {
@@ -3057,9 +3055,9 @@
    "title": "Ambiguous quantity: 'a bit more' is not inferred",
    "kind": "supplied",
    "variant": "fresh2",
-   "passed": false,
+   "passed": true,
    "error": "",
-   "seconds": 10.9,
+   "seconds": 13.6,
    "llm_calls": 4,
    "checks": [
     {
@@ -3069,8 +3067,8 @@
     },
     {
      "name": "exact quantity after clarification: P006 x 10",
-     "ok": false,
-     "detail": "{}"
+     "ok": true,
+     "detail": "{'P006': 10}"
     }
    ],
    "audit": [
@@ -3117,7 +3115,7 @@
     ],
     [
      "agent",
-     "किस प्रोडक्ट के लिए?"
+     "Saffola Gold 1 litre पिछली बार 8 लिए थे। इस बार ठीक कितने पीस भेजूँ?"
     ],
     [
      "retailer",
@@ -3125,7 +3123,7 @@
     ],
     [
      "agent",
-     "किस प्रोडक्ट के लिए?"
+     "Saffola Gold 1 litre, 10 पीस, कुल ₹1,680। और कुछ?"
     ]
    ]
   },
@@ -3136,7 +3134,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 8.3,
+   "seconds": 9.23,
    "llm_calls": 2,
    "checks": [
     {
@@ -3213,7 +3211,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 8.04,
+   "seconds": 8.23,
    "llm_calls": 2,
    "checks": [
     {
@@ -3290,7 +3288,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 11.63,
+   "seconds": 12.26,
    "llm_calls": 4,
    "checks": [
     {
@@ -3367,7 +3365,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 5.59,
+   "seconds": 5.67,
    "llm_calls": 2,
    "checks": [
     {
@@ -3492,7 +3490,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹168। ऑर्डर नंबर 8CE254। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹168। ऑर्डर नंबर 838464। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -3503,7 +3501,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 5.35,
+   "seconds": 5.28,
    "llm_calls": 2,
    "checks": [
     {
@@ -3628,7 +3626,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹168। ऑर्डर नंबर 1B17FF। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹168। ऑर्डर नंबर AF84EB। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -3639,7 +3637,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 12.98,
+   "seconds": 13.49,
    "llm_calls": 5,
    "checks": [
     {
@@ -3764,7 +3762,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹168। ऑर्डर नंबर 165566। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹168। ऑर्डर नंबर F0C54D। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -3775,7 +3773,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 9.74,
+   "seconds": 10.14,
    "llm_calls": 4,
    "checks": [
     {
@@ -3886,7 +3884,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 12.54,
+   "seconds": 12.62,
    "llm_calls": 5,
    "checks": [
     {
@@ -3997,7 +3995,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 18.7,
+   "seconds": 19.41,
    "llm_calls": 7,
    "checks": [
     {
@@ -4108,7 +4106,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 1.74,
+   "seconds": 1.79,
    "llm_calls": 1,
    "checks": [
     {
@@ -4169,7 +4167,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 1.14,
+   "seconds": 1.2,
    "llm_calls": 1,
    "checks": [
     {
@@ -4230,7 +4228,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 1.3,
+   "seconds": 1.37,
    "llm_calls": 1,
    "checks": [
     {
@@ -4291,7 +4289,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 1.29,
+   "seconds": 1.34,
    "llm_calls": 1,
    "checks": [
     {
@@ -4349,7 +4347,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 1.24,
+   "seconds": 1.27,
    "llm_calls": 1,
    "checks": [
     {
@@ -4407,7 +4405,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 1.31,
+   "seconds": 1.23,
    "llm_calls": 1,
    "checks": [
     {
@@ -4465,7 +4463,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 12.92,
+   "seconds": 12.17,
    "llm_calls": 3,
    "checks": [
     {
@@ -4590,7 +4588,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹3,480। ऑर्डर नंबर 0575F4। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹3,480। ऑर्डर नंबर CE156D। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -4601,7 +4599,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 11.9,
+   "seconds": 12.26,
    "llm_calls": 3,
    "checks": [
     {
@@ -4726,7 +4724,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹3,480। ऑर्डर नंबर 5BDD3D। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹3,480। ऑर्डर नंबर 1131A1। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -4737,7 +4735,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 15.5,
+   "seconds": 16.26,
    "llm_calls": 5,
    "checks": [
     {
@@ -4862,7 +4860,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹3,480। ऑर्डर नंबर 8A6315। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹3,480। ऑर्डर नंबर 40D16C। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -4873,7 +4871,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 3.92,
+   "seconds": 4.26,
    "llm_calls": 2,
    "checks": [
     {
@@ -4955,7 +4953,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 3.63,
+   "seconds": 3.88,
    "llm_calls": 2,
    "checks": [
     {
@@ -5037,7 +5035,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 8.24,
+   "seconds": 8.47,
    "llm_calls": 4,
    "checks": [
     {
@@ -5119,7 +5117,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 4.0,
+   "seconds": 4.41,
    "llm_calls": 1,
    "checks": [
     {
@@ -5188,7 +5186,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 3.65,
+   "seconds": 3.89,
    "llm_calls": 1,
    "checks": [
     {
@@ -5257,7 +5255,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 8.34,
+   "seconds": 8.64,
    "llm_calls": 3,
    "checks": [
     {
@@ -5326,7 +5324,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 4.74,
+   "seconds": 4.53,
    "llm_calls": 2,
    "checks": [
     {
@@ -5446,7 +5444,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर 7BAEAD। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर 90296D। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -5457,7 +5455,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 7.73,
+   "seconds": 8.07,
    "llm_calls": 3,
    "checks": [
     {
@@ -5577,7 +5575,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर 33EF3B। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर 6EB976। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -5588,7 +5586,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 9.17,
+   "seconds": 10.0,
    "llm_calls": 4,
    "checks": [
     {
@@ -5708,7 +5706,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर 78DDB6। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर A6B106। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ]
    ]
   },
@@ -5719,7 +5717,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 5.6,
+   "seconds": 6.04,
    "llm_calls": 2,
    "checks": [
     {
@@ -5817,7 +5815,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 5.64,
+   "seconds": 5.75,
    "llm_calls": 2,
    "checks": [
     {
@@ -5915,7 +5913,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 9.34,
+   "seconds": 9.1,
    "llm_calls": 4,
    "checks": [
     {
@@ -6013,7 +6011,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 10.87,
+   "seconds": 11.02,
    "llm_calls": 4,
    "checks": [
     {
@@ -6132,7 +6130,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 8.18,
+   "seconds": 8.29,
    "llm_calls": 3,
    "checks": [
     {
@@ -6251,7 +6249,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 14.45,
+   "seconds": 15.97,
    "llm_calls": 6,
    "checks": [
     {
@@ -6370,7 +6368,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 6.09,
+   "seconds": 5.84,
    "llm_calls": 2,
    "checks": [
     {
@@ -6472,7 +6470,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर 52ED58। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर 0898D8। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ],
     [
      "retailer",
@@ -6499,7 +6497,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 6.08,
+   "seconds": 5.97,
    "llm_calls": 2,
    "checks": [
     {
@@ -6601,7 +6599,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर EA57AB। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर D2C528। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ],
     [
      "retailer",
@@ -6628,7 +6626,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 9.43,
+   "seconds": 9.15,
    "llm_calls": 4,
    "checks": [
     {
@@ -6730,7 +6728,7 @@
     ],
     [
      "agent",
-     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर 0F61EB। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
+     "आपका ऑर्डर दर्ज हो गया, कुल ₹1,760। ऑर्डर नंबर FA6737। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!"
     ],
     [
      "retailer",
@@ -6757,7 +6755,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 5.65,
+   "seconds": 5.42,
    "llm_calls": 2,
    "checks": [
     {
@@ -6850,7 +6848,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 5.57,
+   "seconds": 5.73,
    "llm_calls": 2,
    "checks": [
     {
@@ -6943,7 +6941,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 9.29,
+   "seconds": 10.25,
    "llm_calls": 4,
    "checks": [
     {
@@ -7036,7 +7034,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 3.11,
+   "seconds": 3.31,
    "llm_calls": 1,
    "checks": [
     {
@@ -7105,7 +7103,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 1.48,
+   "seconds": 1.84,
    "llm_calls": 1,
    "checks": [
     {
@@ -7174,7 +7172,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 6.52,
+   "seconds": 6.46,
    "llm_calls": 3,
    "checks": [
     {
@@ -7243,7 +7241,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 3.1,
+   "seconds": 3.26,
    "llm_calls": 1,
    "checks": [
     {
@@ -7371,7 +7369,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 6.6,
+   "seconds": 6.5,
    "llm_calls": 3,
    "checks": [
     {
@@ -7435,7 +7433,7 @@
    "variant": "tuned",
    "passed": true,
    "error": "",
-   "seconds": 2.52,
+   "seconds": 2.51,
    "llm_calls": 1,
    "checks": [
     {
@@ -7488,7 +7486,7 @@
    "variant": "fresh",
    "passed": true,
    "error": "",
-   "seconds": 2.16,
+   "seconds": 2.05,
    "llm_calls": 1,
    "checks": [
     {
@@ -7541,7 +7539,7 @@
    "variant": "fresh2",
    "passed": true,
    "error": "",
-   "seconds": 1.99,
+   "seconds": 1.91,
    "llm_calls": 1,
    "checks": [
     {

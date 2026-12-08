@@ -113,8 +113,13 @@ class DemoRuntime:
             "llm_provider": self.config.llm.provider,
             "llm_model": self.config.llm.model if self.config.llm.provider != "rules" else None,
             "ai_languages": list(self.config.ai_languages),
+            "llm_fallbacks": self._llm_fallbacks(),
             "active_call": self._call_info(),
         }
+
+    def _llm_fallbacks(self) -> int:
+        """Turns where the configured LLM failed and the rule interpreter answered instead."""
+        return int(getattr(self.interpreter, "stats", {}).get("fallbacks", 0))
 
     def _call_info(self) -> dict | None:
         if self.call is None:
@@ -260,7 +265,8 @@ class DemoRuntime:
             "cart": _cart_view(turn.cart),
             "summary": turn.summary.model_dump() if turn.summary else None,
             "events": list(turn.events), "actions": list(turn.actions),
-            "interpreter": turn.source, "ended": turn.ended, "outcome": turn.outcome,
+            "interpreter": turn.source, "llm_fallbacks": self._llm_fallbacks(),
+            "ended": turn.ended, "outcome": turn.outcome,
             "timings": {k: (round(v, 3) if isinstance(v, float) else v)
                         for k, v in vt.timings.items()},
             "segments": [{"text": s.spoken_text, "duration_s": round(s.audio.duration_s, 2)}

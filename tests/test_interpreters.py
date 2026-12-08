@@ -553,6 +553,11 @@ def test_vague_answer_never_takes_a_pitched_quantity():
                        {"type": "vague_quantity", "sku_hint": "Saffola Gold 1 litre"}]}
     acts = _model(out, "Saffola Gold 1 litre, pichhli baar jitna liya tha usse thoda zyada").actions
     assert [a.type for a in acts] == ["vague_quantity"]
+    no_hint = {"actions": [{"type": "order_item", "sku_hint": "Saffola Gold 1 litre", "quantity": 10},
+                           {"type": "vague_quantity"}]}                    # measured
+    acts = _model(no_hint, "Saffola Gold 1 litre, pichhli baar jitna liya tha usse thoda zyada").actions
+    assert [(a.type, a.sku_hint, a.quantity) for a in acts] == [
+        ("vague_quantity", "Saffola Gold 1 litre", None)]
 
 
 def test_past_shortage_is_a_complaint():

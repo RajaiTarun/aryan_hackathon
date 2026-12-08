@@ -10,7 +10,7 @@
    "stt": "supported (Whisper `hi`)",
    "templates": "yes",
    "tts": "yes (Kokoro)",
-   "text_calls": "qwen3:4b-instruct-2507-q4_K_M: tuned 19/19, fresh 19/19, fresh2 18/19; rules: tuned 19/19, fresh 19/19, fresh2 19/19",
+   "text_calls": "qwen3-4b-instruct-2507-q4_K_M: tuned 19/19, fresh 19/19, fresh2 19/19; rules: tuned 19/19, fresh 19/19, fresh2 19/19",
    "voice_calls": "Mac dev bench only (synthetic audio); laptop real speech pending",
    "routing": "AI calls",
    "status": "text tested (see counts); voice pending laptop verification"
@@ -120,7 +120,7 @@
    "stt": "supported (Whisper `en`)",
    "templates": "yes",
    "tts": "yes (Kokoro)",
-   "text_calls": "qwen3:4b-instruct-2507-q4_K_M: CS05 switch 3/3; rules: CS05 switch 3/3",
+   "text_calls": "qwen3-4b-instruct-2507-q4_K_M: CS05 switch 3/3; rules: CS05 switch 3/3",
    "voice_calls": "not measured as a separate set",
    "routing": "in-call switch only",
    "status": "text tested (see counts); voice pending laptop verification"
@@ -128,5 +128,5 @@
  ],
  "ai_routed_retailers": 30,
  "verified_end_to_end_retailers": 0,
- "note": "Hindi is routed to AI calls on text evidence; it counts as verified only after the laptop real-speech run."
+ "note": "A language counts as verified only after the laptop real-speech run and a listening check (--voice-verified)."
 }
