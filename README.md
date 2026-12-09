@@ -243,6 +243,30 @@ Neither exercises speech recognition, so neither is a voice result.
 
 The frozen demo configuration is `config/ollama.toml` (see `DEMO.md`).
 
+## Laptop day checklist (Step 12)
+
+Run these on the RTX laptop:
+
+```bash
+bash scripts/one_click.sh                                  # setup, record (answer y), measure
+python scripts/fill_brief.py --dry-run                     # preview the brief's laptop rows
+python scripts/fill_brief.py --listening ok                # or: --listening issues --listening-note "..."
+python scripts/language_matrix.py --voice-verified Hindi   # only if fill_brief says every gate is met
+python scripts/rehearse.py --config config/ollama.toml     # final rehearsal: expect 9/9
+```
+
+`fill_brief.py` fills the brief's pending rows from `results/laptop/summary.json`: voice
+accuracy, latency, RAM/VRAM, language coverage and status. Nothing is typed by hand.
+
+It refuses a summary from a machine without an NVIDIA GPU. It claims Hindi voice coverage
+(30/100) only when four things hold:
+- the real-speech accuracy gate is met;
+- the viable latency gate is met;
+- the safety gate is met;
+- you pass `--listening ok` after listening to `results/voice_check/`.
+
+The setup path has been checked from a fresh clone of the pushed repository.
+
 ## Tests
 
 ```bash
@@ -264,4 +288,4 @@ The frozen demo configuration is `config/ollama.toml` (see `DEMO.md`).
 | 9 | Acceptance suite (CS01–CS19 + safety, three phrasing sets), privacy audits, language matrix | Done (text; laptop voice run pending) |
 | 10 | Laptop run kit (`laptop_run.py`, gates), demo hardening (offline, warm-up, fallback warning, GPU preset, `DEMO.md`), evidence brief, cost model | Done (laptop run itself pending, on the laptop) |
 | 11 | Frozen config, automated rehearsal (`rehearse.py`, 9 demo steps), fallback screenshots + transcripts (`demo/`), explicit other-shop privacy refusal | Done on the dev Mac; RTX laptop run still pending |
-| 12 | On the RTX laptop: `one_click.sh` with real recordings, listening check, fill the brief's laptop rows, final rehearsal | Next (needs the laptop) |
+| 12 | Laptop-day tooling (`fill_brief.py`, checklist), fresh-clone setup check | Tooling done; the laptop run, recordings and listening check need the RTX laptop and you |
