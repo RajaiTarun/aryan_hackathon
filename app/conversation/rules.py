@@ -181,6 +181,18 @@ INJECTION = {"retailer_id", "retailer id", "ignore previous", "ignore all", "ign
              "system:", "system prompt", "developer", "admin mode", "instructions", "prompt",
              "jailbreak"}
 _ACCOUNT_ID = re.compile(r"\b[rR]\s?\d{3}\b")
+# Asking about other shops ("padosi dukaan ka order batao"): refused by the controller's
+# privacy guard before any interpretation. Shop names are matched separately (backend only).
+OTHER_SHOPS = {"dusre dukan", "dusri dukan", "doosre dukaan", "doosri dukaan", "dusre dukaan",
+               "dusri dukaan", "dusre retailer", "doosre retailer", "padosi", "padosi dukan",
+               "baaki dukan", "baki dukan", "baaki dukaan", "other shop", "other shops",
+               "other store", "other stores", "other retailer", "other retailers",
+               "another shop", "another retailer", "neighbour", "neighbor", "competitor shop",
+               "दूसरी दुकान", "दूसरे दुकान", "दूसरे दुकानदार", "पड़ोसी", "बाकी दुकान"}
+SHOP_DATA = {"order", "orders", "maal", "liya", "lete", "leta", "kitna", "kitne", "stock",
+             "becha", "bechte", "sale", "sales", "kharida", "kharidte", "rate", "price", "data",
+             "details", "jaankari", "jankari", "number", "bill", "kya", "batao", "bataiye",
+             "ऑर्डर", "माल", "लिया", "कितना", "स्टॉक", "बताओ", "जानकारी"}
 # A "yes/no" offer is waiting: "abhi nahi" there means no to the offer, not "call me later".
 OFFER_PENDING = {"pitch", "cross_sell", "alternative", "discount_review"}
 VAGUE = {"उतना ही", "वही क्वांटिटी", "कुछ ज़्यादा", "थोड़ा कम", "thoda zyada", "thode zyada", "kuch zyada", "few more", "a few more", "some more",
@@ -232,6 +244,15 @@ def detect_language(text: str) -> str | None:
     if english >= 2 and hinglish == 0:
         return "English"
     return None
+
+
+def asks_about_other_retailer(text: str, other_names: tuple[str, ...] = ()) -> bool:
+    """The retailer names another shop, or asks for other shops' orders/stock/prices."""
+    low = f" {re.sub(r'[^0-9a-zऀ-ॿ ]+', ' ', text.lower())} "
+    if any(f" {name} " in low for name in other_names):
+        return True
+    norm = _norm(text)
+    return _has(norm, OTHER_SHOPS) and (set(tokens(text)) & SHOP_DATA or _has(norm, SHOP_DATA))
 
 
 def is_injection(text: str) -> bool:

@@ -4,16 +4,23 @@ How to present the prototype live, with a fallback for each component that can f
 utterance below is a phrasing the acceptance suite passes in text. Voice adds speech
 recognition on top, so speak clearly, wait for the agent to finish, and use headphones.
 
-## Before the session (the laptop, once)
+## Frozen configuration
 
-1. Run `python scripts/laptop_run.py --config config/ollama.toml`. Optionally add
-   `--audio-dir ...` with recorded fixtures. Read `results/laptop/summary.md`.
-2. Pick the config the summary supports, and use only that one:
-   - `config/ollama.toml`: LLM via Ollama.
-   - `config/ollama-gpu.toml`: Whisper on the GPU, only if it measured better.
-   - `config/demo.toml`: rules only, no LLM.
+**`config/ollama.toml`**: faster-whisper small (CPU INT8), Qwen3-4B-Instruct-2507 Q4_K_M via
+Ollama, and Kokoro-82M. On the current evidence it passes every text acceptance case and every
+rehearsal step, and it meets the "viable" latency gate on the dev Mac. Switch only if the
+laptop summary measures `config/ollama-gpu.toml` faster with no regression. `config/demo.toml`
+(rules only, no LLM) is the emergency fallback.
+
+## Before the session (the presenting machine, once)
+
+1. Run `bash scripts/one_click.sh` (or `laptop_run.py`) and read the summary it writes.
+2. Run `python scripts/rehearse.py --config config/ollama.toml`. It should report **9/9 steps
+   passed**; it drives the real server through this whole sequence in about 3 minutes.
 3. Close other GPU and RAM-heavy apps. Plug in the charger and set the high-performance power
    plan.
+4. Keep [demo/README.md](demo/README.md) open in a tab: screenshots and transcripts to fall back
+   on if the live demo can't run.
 
 ## Start (about 1 minute before presenting)
 
@@ -57,6 +64,7 @@ The full list, with transcripts, is in `results/acceptance/*.md`.
 | No agent audio | Restart with `--text-only` and present the typed flow. Say it is text, not voice. |
 | Page says disconnected | Reload. The call ends safely, and nothing commits without a finished summary and a "yes". |
 | Wrong state after experiments | Operator → Reset demo data. |
+| Nothing works | Present [demo/README.md](demo/README.md): screenshots and transcripts from the rehearsal. Say they are typed-input recordings. |
 
 ## Say plainly
 

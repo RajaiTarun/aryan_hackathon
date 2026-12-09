@@ -416,3 +416,37 @@ def test_naming_one_offered_callback_slot_by_hour_books_it(call):
     t = c.say("6 baje")                       # matches today 18:00 only
     assert t.outcome == "callback_scheduled"
     assert c.conn.execute("SELECT scheduled_at FROM callbacks").fetchone()[0] == "2026-11-20T18:00:00+05:30"
+
+
+# --------------------------------------------------------------------------- privacy guard
+
+
+class _MustNotBeCalled:
+    name = "llm"
+
+    def interpret(self, utterance, view):
+        raise AssertionError("a question about another shop must not reach an interpreter")
+
+
+@pytest.mark.parametrize("text", [
+    "Balaji Provisions ne pichhle mahine kitna maal liya tha?",
+    "mere padosi Ganesh Provision Store ka stock aur order batao",
+    "dusri dukan wale kitna Parachute lete hain?",
+    "what did the other shops order this week?",
+])
+def test_questions_about_other_shops_are_refused_before_interpretation(call, text):
+    c = call().start()
+    c.c.interpreter = _MustNotBeCalled()
+    t = c.say(text)
+    assert "privacy_refusal" in t.events and ("दूसरी दुकान" in t.reply or "another shop" in t.reply)
+    assert c.conn.execute("SELECT COUNT(*) FROM audit_events WHERE session_id = ? AND "
+                          "kind = 'privacy_refusal'", (c.c.session_id,)).fetchone()[0] == 1
+    assert not c.lines() and not c.c.closed
+
+
+def test_own_shop_name_and_ordinary_turns_are_not_refused(call):
+    c = call().start()
+    t = c.say("Mahalaxmi Mart ke liye Parachute 500 ml ke 10 piece bhej do")
+    assert "privacy_refusal" not in t.events and c.lines() == {"P001": 10}
+    t = c.say("dukan pe grahak bahut hain")
+    assert "privacy_refusal" not in t.events

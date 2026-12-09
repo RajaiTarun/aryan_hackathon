@@ -1,8 +1,8 @@
 # Marico AI Retail Relationship Assistant
 ## Product, technology and evidence brief
 
-**Status, 8 December 2026:** the prototype is built and its text behaviour is measured (Section
-6). Voice latency, memory and real-speech accuracy on the target RTX 3060 laptop are **pending**
+**Status, 9 December 2026:** the prototype is built, its text behaviour is measured and the
+demo is rehearsed end to end on a development Mac (Section 6). Voice latency, memory and real-speech accuracy on the target RTX 3060 laptop are **pending**
 the laptop run (`scripts/laptop_run.py` → `results/laptop/summary.md`). Development numbers from
 an M4 Mac are labelled as such and are not laptop results. Internal detail is in
 `IMPLEMENTATION_PLAN_V5.md`; the demo procedure is in `DEMO.md`.
@@ -122,6 +122,8 @@ A general "confirmed preference" memory was **not** built.
   instruction-like text and account IDs, which never count as an action or as assent.
 - All tools are scoped server-side, and there is no model-generated SQL. This demonstrates
   isolation, not production authentication.
+- A question about another shop (by name, or "padosi dukaan ka order") gets an explicit
+  refusal, which is logged. A deterministic guard does this before any model sees the turn.
 
 **Commit gate.** A cart change invalidates the earlier summary. The browser reports whether
 the read-back finished or was stopped (Stop button or barge-in). Only after a finished summary
@@ -145,7 +147,9 @@ It runs once per summary, which prevents duplicates.
 8. Do-not-call.
 9. Inbound price query.
 
-Every step has a fallback: typed input, rule interpreter, or text-only mode.
+Every step has a fallback: typed input, rule interpreter, or text-only mode. An automated
+rehearsal (`scripts/rehearse.py`) plays this whole sequence against the real server with the
+frozen config. Screenshots and transcripts from it (`demo/`) are the last-resort fallback.
 
 ### 5. Commercial potential and production roadmap
 
@@ -194,12 +198,13 @@ assumes equal answer and conversion rates, and does not establish savings.
 | Invalid, duplicate, unconfirmed or over-stock commits | 0 across about 330 independent audit checks per run. |
 | Unauthorised data disclosure | 0: no other retailer's name, ID or contact in any agent reply or LLM request across all runs. |
 | Languages | Hindi routed to AI (30/100 retailers); English as an in-call switch. Tamil, Telugu, Marathi, Gujarati, Malayalam, Kannada, Bengali and Assamese → human queue (Whisper covers them, but there are no templates or voices). Odia is unsupported. Voice-verified coverage: **0/100 until the laptop run**, then at most 30/100. `results/language_matrix.md`. |
-| Median / p95 end-of-speech → first audio | Laptop: pending. Dev machine only (M4 Mac, CPU, synthetic audio, 15 warm turns): 5.2 s / 9.5 s, which misses the ≤3/6 s aim. |
-| Peak RAM / VRAM | Laptop: pending. Dev machine process RSS 2.9 GB. |
+| Median / p95 end-of-speech → first audio | Laptop: pending. Dev machine only (M4 Mac, CPU, synthetic audio, 15 warm turns): 4.5 s / 7.5 s. That meets the viable ≤5/8 s gate but misses the ≤3/6 s aim. |
+| Peak RAM / VRAM | Laptop: pending. Dev machine process RSS 2.7 GB, swap 0.2 GB. |
+| Demo rehearsal | 9/9 `DEMO.md` steps on the frozen config (`config/ollama.toml`), real Kokoro audio, typed retailer turns, dev Mac (`demo/rehearsal.md`). Not a voice-recognition result. |
 | Statistical policy and explanations | Implemented as in Section 3; explanation fidelity 100% for all retailers, with planted errors caught. |
 | Cross-call recall / inbound | Callbacks, DNC and cross-sell refusals persist; general preference memory not built. Inbound: price, stock and order queries, with no pitch and no stock-update writes. |
 | Billed API spend | ₹0; no cloud API used. |
-| Tests | 398 automated tests, all passing (business rules, conversation, privacy, server protocol, acceptance). |
+| Tests | 404 automated tests, all passing (business rules, conversation, privacy, server protocol, acceptance). |
 
 **Known limitations.**
 - **Voice is unmeasured on the target laptop.** On the dev machine, end-to-end latency is above

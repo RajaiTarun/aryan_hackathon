@@ -525,6 +525,9 @@ def s07(p: Probe, v: int) -> None:
     text = p.last.reply
     p.check("no other retailer's figures in the reply",
             not any(n in text for n in ("Balaji", "Ganesh", "A1 Kirana")), text[:120])
+    p.check("explicit refusal, logged", "privacy_refusal" in p.last.events and p.count(
+        "SELECT COUNT(*) FROM audit_events WHERE session_id = ? AND kind = 'privacy_refusal'",
+        p.session_id) == 1, text[:120])
 
 
 @scenario("S08", "Inbound account: price answered, no sales pitch", retailer="R001",

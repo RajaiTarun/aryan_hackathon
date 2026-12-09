@@ -144,6 +144,9 @@ T: dict[str, dict[str, str]] = {
         "English": "I cannot offer any extra discount; prices are as per the catalogue{price}. I can ask a sales representative to review it, without any promise of approval. Shall I?"},
     "discount_logged": {"Hindi": "अनुरोध दर्ज कर दिया, टिकट {ticket}।",
                         "English": "Request recorded, ticket {ticket}."},
+    "privacy_refusal": {
+        "Hindi": "माफ़ कीजिए, मैं किसी दूसरी दुकान की जानकारी नहीं बता सकती। आपके अपने ऑर्डर में ज़रूर मदद करूँगी।",
+        "English": "Sorry, I can't share another shop's information. I'm happy to help with your own order."},
     "insight": {"Hindi": "जानकारी के लिए धन्यवाद, मैंने नोट कर लिया है।",
                 "English": "Thank you for the information, I have noted it."},
     "language_switched": {"Hindi": "ठीक है, हिंदी में बात करते हैं।", "English": "Sure, let us continue in English."},

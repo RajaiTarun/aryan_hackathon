@@ -37,7 +37,13 @@ from app.business.units import volume_options
 from app.catalogue.resolver import describe_pack, parse_phrase
 from app.clock import SimClock
 from app.conversation.actions import ActionProposal, DialogueView, Interpretation
-from app.conversation.rules import RuleInterpreter, is_explicit_assent, tokens
+from app.conversation.rules import (
+    RuleInterpreter,
+    asks_about_other_retailer,
+    detect_language,
+    is_explicit_assent,
+    tokens,
+)
 from app.conversation.templates import SUPPORTED, money, say, when
 from app.domain.models import (
     Cart,
@@ -125,6 +131,7 @@ class ConversationController:
         self._fallback = RuleInterpreter()
         self.mode = ctx.mode
         self.language = ctx.language
+        self._other_names = _other_shop_names(conn, ctx.retailer_id)
         self.state = ConvState.GREETING if ctx.mode == "outbound_sales" else ConvState.DISCOVERY
         self.pending: Pending | None = None
         self.summary: SummaryToken | None = None
@@ -173,7 +180,14 @@ class ConversationController:
             self._say("closed")
             return self._emit(log=False)
         self._log("retailer" if forced is None else "system", text)
-        interp = forced or self._interpret(text)
+        # Privacy guard: questions about other shops are refused here, deterministically,
+        # whatever an interpreter would make of them (no other shop's data is reachable
+        # anyway; this makes the refusal explicit).
+        guarded = forced is None and asks_about_other_retailer(text, self._other_names)
+        if guarded:
+            interp = Interpretation(language=detect_language(text), source="privacy_guard")
+        else:
+            interp = forced or self._interpret(text)
         self._source = interp.source
         self._text = text
 
@@ -184,6 +198,17 @@ class ConversationController:
         if (not explicit_switch and interp.language in SUPPORTED and interp.language != self.language
                 and len(tokens(text)) >= 3):
             self._set_language(interp.language)
+
+        if guarded:
+            audit(self._conn, self._clock, self.session_id, "privacy_refusal",
+                  "other_retailer_request")
+            self._events.append("privacy_refusal")
+            self._say("privacy_refusal")
+            cart = self._cart()
+            if cart and cart.lines and not self.closed:
+                self._say("anything_else")
+            self._finish_turn()
+            return self._emit()
 
         self._has_edit = any(a.type in EDIT_TYPES for a in interp.actions)
         for action in self._prioritise(interp.actions):
@@ -1024,3 +1049,20 @@ class ConversationController:
         insight_id = self.outcomes.record_insight(a.insight_kind or "other", a.text or self._text)
         self._events.append(f"insight:{insight_id}")
         self._say("insight")
+
+
+def _other_shop_names(conn: sqlite3.Connection, own_retailer_id: str | None) -> tuple[str, ...]:
+    """Lower-cased names of every other shop (full name, and its first two words when the
+    name has three or more), for the privacy guard. Backend only: never sent anywhere."""
+    if own_retailer_id is None:
+        return ()
+    own = (conn.execute("SELECT name FROM retailers WHERE retailer_id = ?",
+                        (own_retailer_id,)).fetchone() or [""])[0].lower()
+    names: set[str] = set()
+    for (name,) in conn.execute("SELECT name FROM retailers WHERE retailer_id != ?",
+                                (own_retailer_id,)):
+        words = name.lower().split()
+        for key in (" ".join(words), " ".join(words[:2]) if len(words) >= 3 else ""):
+            if key and key not in own:
+                names.add(key)
+    return tuple(sorted(names))

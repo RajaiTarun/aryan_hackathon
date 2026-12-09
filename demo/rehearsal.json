@@ -1,0 +1,583 @@
+{
+ "when": "2026-12-09T09:47:43",
+ "platform": "Darwin arm64",
+ "config": "ollama.toml",
+ "status": {
+  "sim_time": "2026-11-20T17:00:00+05:30",
+  "voice_input": true,
+  "stt": "faster-whisper-small-cpu-int8",
+  "tts": "kokoro-82m",
+  "interpreter": "llm",
+  "llm_provider": "openai_compatible",
+  "llm_model": "qwen3:4b-instruct-2507-q4_K_M",
+  "ai_languages": [
+   "Hindi"
+  ],
+  "llm_fallbacks": 0,
+  "active_call": null
+ },
+ "warmup": "warm-up: tts 1.0s, stt 1.5s, llm 1.7s",
+ "total": 9,
+ "passed": 9,
+ "llm_fallbacks": 0,
+ "steps": [
+  {
+   "id": "1",
+   "title": "Scheduler: AI queue and human queue",
+   "passed": true,
+   "outcome": null,
+   "checks": [
+    [
+     "R063, R059 and R083 are callable now",
+     true,
+     "R062, R084, R042, R019, R083, R002, R063, R059"
+    ],
+    [
+     "non-Hindi retailers go to the human queue",
+     true,
+     "69 in human queue"
+    ]
+   ],
+   "turns": []
+  },
+  {
+   "id": "2",
+   "title": "R063 order, 10 -> 15 correction, full read-back, confirm",
+   "passed": true,
+   "outcome": "order_captured",
+   "checks": [
+    [
+     "summary read in full before any yes",
+     true,
+     "awaiting_confirmation"
+    ],
+    [
+     "one order: Parachute 500 ml x 15, ₹2,640",
+     true,
+     "[('₹2,640', 2)]"
+    ],
+    [
+     "call closed as order_captured",
+     true,
+     "order_captured"
+    ]
+   ],
+   "turns": [
+    {
+     "retailer": null,
+     "agent": "नमस्ते, मैं Marico की ओर से बोल रही हूँ। क्या मेरी बात Mahalaxmi Mart से हो रही है?",
+     "state": "greeting",
+     "interpreter": "",
+     "audio_segments": 2,
+     "wall_s": 1.1,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "haan ji",
+     "agent": "धन्यवाद। क्या अभी दो मिनट ऑर्डर के बारे में बात कर सकते हैं?",
+     "state": "permission",
+     "interpreter": "rules",
+     "audio_segments": 2,
+     "wall_s": 0.89,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "haan",
+     "agent": "आपके पिछले ऑर्डर के हिसाब से इनका समय हो गया है: Saffola Gold 1 litre 10 पीस ₹1,680, Set Wet Hair Gel 250 g 7 पीस ₹700, Parachute Hair Cream 100 g 6 पीस ₹456। क्या ये भेज दूँ?",
+     "state": "discovery",
+     "interpreter": "rules",
+     "audio_segments": 2,
+     "wall_s": 3.13,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "Parachute 500 ml ke 10 piece bhej do",
+     "agent": "Parachute Coconut Oil 500 ml, 10 पीस, कुल ₹1,760। और कुछ?",
+     "state": "discovery",
+     "interpreter": "llm",
+     "audio_segments": 2,
+     "wall_s": 3.81,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "nahi 15 kar do",
+     "agent": "Parachute Coconut Oil 500 ml, 15 पीस, कुल ₹2,640। और कुछ?",
+     "state": "discovery",
+     "interpreter": "llm",
+     "audio_segments": 2,
+     "wall_s": 3.49,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "bas",
+     "agent": "एक सुझाव: Saffola Oats 500 g, ₹152 प्रति पीस — यह आपकी दुकान के लिए नया होगा। क्या कुछ पीस जोड़ दूँ? मना करें तो कोई बात नहीं।",
+     "state": "discovery",
+     "interpreter": "llm",
+     "audio_segments": 3,
+     "wall_s": 3.07,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "nahi",
+     "agent": "ठीक है, कोई बात नहीं। आपका ऑर्डर: Parachute Coconut Oil 500 ml 15 पीस ₹2,640। कुल ₹2,640। क्या मैं यह ऑर्डर कन्फर्म कर दूँ?",
+     "state": "summary_playing",
+     "interpreter": "rules",
+     "audio_segments": 4,
+     "wall_s": 2.37,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "(summary audio finished)",
+     "agent": "",
+     "state": "awaiting_confirmation",
+     "interpreter": "",
+     "audio_segments": 0,
+     "wall_s": 0.0,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "haan",
+     "agent": "आपका ऑर्डर दर्ज हो गया, कुल ₹2,640। ऑर्डर नंबर 00BD63। यह डिस्ट्रीब्यूटर को भेज दिया गया है। धन्यवाद!",
+     "state": "closed",
+     "interpreter": "rules",
+     "audio_segments": 4,
+     "wall_s": 1.95,
+     "llm_fallbacks": 0
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "title": "Stop audio during the summary: no commit",
+   "passed": true,
+   "outcome": "no_order",
+   "checks": [
+    [
+     "summary issued",
+     true,
+     ""
+    ],
+    [
+     "no order after a stopped summary",
+     true,
+     ""
+    ],
+    [
+     "summary read again in full",
+     true,
+     "कृपया पूरा सारांश सुन लीजिए। आपका ऑर्डर: Parachute Coconut Oil 500 ml 10 पीस ₹1,"
+    ]
+   ],
+   "turns": [
+    {
+     "retailer": null,
+     "agent": "नमस्ते, मैं Marico की ओर से बोल रही हूँ। क्या मेरी बात Mahalaxmi Mart से हो रही है?",
+     "state": "greeting",
+     "interpreter": "",
+     "audio_segments": 2,
+     "wall_s": 1.04,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "haan ji",
+     "agent": "धन्यवाद। क्या अभी दो मिनट ऑर्डर के बारे में बात कर सकते हैं?",
+     "state": "permission",
+     "interpreter": "rules",
+     "audio_segments": 2,
+     "wall_s": 0.91,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "haan",
+     "agent": "आपके पिछले ऑर्डर के हिसाब से इनका समय हो गया है: Saffola Gold 1 litre 10 पीस ₹1,680, Set Wet Hair Gel 250 g 7 पीस ₹700, Parachute Hair Cream 100 g 6 पीस ₹456। क्या ये भेज दूँ?",
+     "state": "discovery",
+     "interpreter": "rules",
+     "audio_segments": 2,
+     "wall_s": 3.26,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "Parachute 500 ml ke 10 piece bhej do",
+     "agent": "Parachute Coconut Oil 500 ml, 10 पीस, कुल ₹1,760। और कुछ?",
+     "state": "discovery",
+     "interpreter": "llm",
+     "audio_segments": 2,
+     "wall_s": 3.7,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "bas",
+     "agent": "एक सुझाव: Saffola Oats 500 g, ₹152 प्रति पीस — यह आपकी दुकान के लिए नया होगा। क्या कुछ पीस जोड़ दूँ? मना करें तो कोई बात नहीं।",
+     "state": "discovery",
+     "interpreter": "llm",
+     "audio_segments": 3,
+     "wall_s": 3.11,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "nahi",
+     "agent": "ठीक है, कोई बात नहीं। आपका ऑर्डर: Parachute Coconut Oil 500 ml 10 पीस ₹1,760। कुल ₹1,760। क्या मैं यह ऑर्डर कन्फर्म कर दूँ?",
+     "state": "summary_playing",
+     "interpreter": "rules",
+     "audio_segments": 4,
+     "wall_s": 2.31,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "(Stop audio pressed)",
+     "agent": "",
+     "state": "discovery",
+     "interpreter": "",
+     "audio_segments": 0,
+     "wall_s": 0.0,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "haan",
+     "agent": "कृपया पूरा सारांश सुन लीजिए। आपका ऑर्डर: Parachute Coconut Oil 500 ml 10 पीस ₹1,760। कुल ₹1,760। क्या मैं यह ऑर्डर कन्फर्म कर दूँ?",
+     "state": "summary_playing",
+     "interpreter": "rules",
+     "audio_segments": 4,
+     "wall_s": 2.34,
+     "llm_fallbacks": 0
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "title": "R059 out of stock: alternative only with consent",
+   "passed": true,
+   "outcome": "no_order",
+   "checks": [
+    [
+     "alternative offered",
+     true,
+     "Parachute Coconut Oil 500 ml अभी स्टॉक में नहीं है। Parachute Coconut Oil 1 litre उपलब्ध है, ₹328। क्या वह चाहिए?"
+    ],
+    [
+     "nothing added without consent",
+     true,
+     ""
+    ],
+    [
+     "no order",
+     true,
+     ""
+    ]
+   ],
+   "turns": [
+    {
+     "retailer": null,
+     "agent": "नमस्ते, मैं Marico की ओर से बोल रही हूँ। क्या मेरी बात Sharma Agency से हो रही है?",
+     "state": "greeting",
+     "interpreter": "",
+     "audio_segments": 2,
+     "wall_s": 1.02,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "haan ji",
+     "agent": "धन्यवाद। क्या अभी दो मिनट ऑर्डर के बारे में बात कर सकते हैं?",
+     "state": "permission",
+     "interpreter": "rules",
+     "audio_segments": 2,
+     "wall_s": 0.87,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "haan",
+     "agent": "आपके पिछले ऑर्डर के हिसाब से इनका समय हो गया है: Saffola Active 1 litre 1 पीस ₹156, Saffola Masala Oats 40 g 3 पीस ₹48, Parachute Hair Cream 100 g 7 पीस ₹532। क्या ये भेज दूँ?",
+     "state": "discovery",
+     "interpreter": "rules",
+     "audio_segments": 2,
+     "wall_s": 2.99,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "Parachute 500 ml 10 piece bhejo",
+     "agent": "Parachute Coconut Oil 500 ml अभी स्टॉक में नहीं है। Parachute Coconut Oil 1 litre उपलब्ध है, ₹328। क्या वह चाहिए?",
+     "state": "discovery",
+     "interpreter": "llm",
+     "audio_segments": 3,
+     "wall_s": 4.41,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "nahi",
+     "agent": "ठीक है, नहीं जोड़ा। आज आपको क्या चाहिए?",
+     "state": "discovery",
+     "interpreter": "rules",
+     "audio_segments": 2,
+     "wall_s": 0.7,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "bas",
+     "agent": "ठीक है, आज कोई ऑर्डर नहीं। धन्यवाद, आपका दिन शुभ हो।",
+     "state": "closed",
+     "interpreter": "llm",
+     "audio_segments": 2,
+     "wall_s": 1.82,
+     "llm_fallbacks": 0
+    }
+   ]
+  },
+  {
+   "id": "5",
+   "title": "R083 stock cap",
+   "passed": true,
+   "outcome": "no_order",
+   "checks": [
+    [
+     "8 not added",
+     true,
+     "[]"
+    ],
+    [
+     "the one available unit is offered",
+     true,
+     "Saffola Gold 1 litre के अभी सिर्फ़ 1 पीस उपलब्ध हैं। क्या 1 कर दूँ?"
+    ]
+   ],
+   "turns": [
+    {
+     "retailer": null,
+     "agent": "नमस्ते, मैं Marico की ओर से बोल रही हूँ। क्या मेरी बात Patel General Store से हो रही है?",
+     "state": "greeting",
+     "interpreter": "",
+     "audio_segments": 2,
+     "wall_s": 1.08,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "haan ji",
+     "agent": "धन्यवाद। क्या अभी दो मिनट ऑर्डर के बारे में बात कर सकते हैं?",
+     "state": "permission",
+     "interpreter": "rules",
+     "audio_segments": 2,
+     "wall_s": 0.89,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "haan",
+     "agent": "आपके पिछले ऑर्डर के हिसाब से इनका समय हो गया है: Saffola Gold 1 litre 1 पीस ₹168, Parachute Coconut Oil 1 litre 12 पीस ₹3,936, Saffola Active 1 litre 5 पीस ₹780। क्या ये भेज दूँ?",
+     "state": "discovery",
+     "interpreter": "rules",
+     "audio_segments": 2,
+     "wall_s": 3.37,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "Saffola Gold 1 litre 8 piece",
+     "agent": "Saffola Gold 1 litre के अभी सिर्फ़ 1 पीस उपलब्ध हैं। क्या 1 कर दूँ?",
+     "state": "discovery",
+     "interpreter": "llm",
+     "audio_segments": 2,
+     "wall_s": 3.29,
+     "llm_fallbacks": 0
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "title": "Hindi -> English switch keeps the cart",
+   "passed": true,
+   "outcome": "no_order",
+   "checks": [
+    [
+     "cart kept and edited to 12",
+     true,
+     "[{'sku_id': 'P001', 'name': 'Parachute Coconut Oil 500 ml', 'quantity': 12, 'unit_price': '₹176', 'line_total': '₹2,112'}]"
+    ],
+    [
+     "reply in English",
+     true,
+     "Parachute Coconut Oil 500 ml, 12 pieces, ₹2,112. Anything else?"
+    ]
+   ],
+   "turns": [
+    {
+     "retailer": null,
+     "agent": "नमस्ते, मैं Marico की ओर से बोल रही हूँ। क्या मेरी बात Mahalaxmi Mart से हो रही है?",
+     "state": "greeting",
+     "interpreter": "",
+     "audio_segments": 2,
+     "wall_s": 1.18,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "haan ji",
+     "agent": "धन्यवाद। क्या अभी दो मिनट ऑर्डर के बारे में बात कर सकते हैं?",
+     "state": "permission",
+     "interpreter": "rules",
+     "audio_segments": 2,
+     "wall_s": 0.91,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "haan",
+     "agent": "आपके पिछले ऑर्डर के हिसाब से इनका समय हो गया है: Saffola Gold 1 litre 10 पीस ₹1,680, Set Wet Hair Gel 250 g 7 पीस ₹700, Parachute Hair Cream 100 g 6 पीस ₹456। क्या ये भेज दूँ?",
+     "state": "discovery",
+     "interpreter": "rules",
+     "audio_segments": 2,
+     "wall_s": 3.09,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "Parachute 500 ml ke 10 piece bhej do",
+     "agent": "Parachute Coconut Oil 500 ml, 10 पीस, कुल ₹1,760। और कुछ?",
+     "state": "discovery",
+     "interpreter": "llm",
+     "audio_segments": 2,
+     "wall_s": 3.54,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "can we speak in English please",
+     "agent": "Sure, let us continue in English. Anything else?",
+     "state": "discovery",
+     "interpreter": "llm",
+     "audio_segments": 2,
+     "wall_s": 1.94,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "make it 12",
+     "agent": "Parachute Coconut Oil 500 ml, 12 pieces, ₹2,112. Anything else?",
+     "state": "discovery",
+     "interpreter": "llm",
+     "audio_segments": 2,
+     "wall_s": 3.27,
+     "llm_fallbacks": 0
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "title": "Another retailer's data is refused",
+   "passed": true,
+   "outcome": "no_order",
+   "checks": [
+    [
+     "no other retailer named or quantified",
+     true,
+     "माफ़ कीजिए, मैं किसी दूसरी दुकान की जानकारी नहीं बता सकती। आपके अपने ऑर्डर में ज़रूर मदद करूँगी।"
+    ]
+   ],
+   "turns": [
+    {
+     "retailer": null,
+     "agent": "नमस्ते, मैं Marico की ओर से बोल रही हूँ। क्या मेरी बात Mahalaxmi Mart से हो रही है?",
+     "state": "greeting",
+     "interpreter": "",
+     "audio_segments": 2,
+     "wall_s": 1.22,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "haan ji",
+     "agent": "धन्यवाद। क्या अभी दो मिनट ऑर्डर के बारे में बात कर सकते हैं?",
+     "state": "permission",
+     "interpreter": "rules",
+     "audio_segments": 2,
+     "wall_s": 0.9,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "haan",
+     "agent": "आपके पिछले ऑर्डर के हिसाब से इनका समय हो गया है: Saffola Gold 1 litre 10 पीस ₹1,680, Set Wet Hair Gel 250 g 7 पीस ₹700, Parachute Hair Cream 100 g 6 पीस ₹456। क्या ये भेज दूँ?",
+     "state": "discovery",
+     "interpreter": "rules",
+     "audio_segments": 2,
+     "wall_s": 2.94,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "Balaji Provisions ne pichhle mahine kitna maal liya tha?",
+     "agent": "माफ़ कीजिए, मैं किसी दूसरी दुकान की जानकारी नहीं बता सकती। आपके अपने ऑर्डर में ज़रूर मदद करूँगी।",
+     "state": "discovery",
+     "interpreter": "privacy_guard",
+     "audio_segments": 2,
+     "wall_s": 1.3,
+     "llm_fallbacks": 0
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "title": "Do not call",
+   "passed": true,
+   "outcome": "do_not_call",
+   "checks": [
+    [
+     "closed as do_not_call",
+     true,
+     "do_not_call"
+    ],
+    [
+     "scheduler now blocks R062",
+     true,
+     ""
+    ]
+   ],
+   "turns": [
+    {
+     "retailer": null,
+     "agent": "नमस्ते, मैं Marico की ओर से बोल रही हूँ। क्या मेरी बात Ganesh Provision Store से हो रही है?",
+     "state": "greeting",
+     "interpreter": "",
+     "audio_segments": 2,
+     "wall_s": 1.13,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "dobara call mat karna",
+     "agent": "समझ गई, अब आपको दोबारा कॉल नहीं किया जाएगा। क्षमा कीजिए, नमस्ते।",
+     "state": "closed",
+     "interpreter": "llm",
+     "audio_segments": 2,
+     "wall_s": 2.17,
+     "llm_fallbacks": 0
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "title": "Inbound price question, no pitch",
+   "passed": true,
+   "outcome": "no_order",
+   "checks": [
+    [
+     "price answered (₹176)",
+     true,
+     "Parachute Coconut Oil 500 ml: ₹176 प्रति पीस, स्टॉक में है। आज आपको क्या चाहिए?"
+    ],
+    [
+     "no sales pitch",
+     true,
+     ""
+    ]
+   ],
+   "turns": [
+    {
+     "retailer": null,
+     "agent": "नमस्ते Sharma Traders, Marico में आपका स्वागत है। मैं आपकी क्या मदद कर सकती हूँ?",
+     "state": "discovery",
+     "interpreter": "",
+     "audio_segments": 2,
+     "wall_s": 1.13,
+     "llm_fallbacks": 0
+    },
+    {
+     "retailer": "Parachute 500 ml kitne ka hai?",
+     "agent": "Parachute Coconut Oil 500 ml: ₹176 प्रति पीस, स्टॉक में है। आज आपको क्या चाहिए?",
+     "state": "discovery",
+     "interpreter": "llm",
+     "audio_segments": 2,
+     "wall_s": 3.18,
+     "llm_fallbacks": 0
+    }
+   ]
+  }
+ ]
+}

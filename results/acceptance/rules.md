@@ -1,6 +1,6 @@
 # Acceptance suite — rules
 
-- Run: 2026-12-08T20:39:20 on Darwin arm64; modality: **text only** (not a voice result)
+- Run: 2026-12-08T22:06:47 on Darwin arm64; modality: **text only** (not a voice result)
 - Each scenario on a fresh copy of the imported DB at 2026-11-20 17:00 IST; outbound calls started through scheduler eligibility.
 - `tuned`: phrasings the rules/tests were developed on. `fresh`: paraphrases written for Step 9; their first-run misses informed generic fixes (see `*.first-run.md`), so they are development data now. `fresh2`: written after those fixes, before any run on them, and not tuned on: the held-out number.
 

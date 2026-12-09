@@ -227,6 +227,22 @@ For the demo itself (`DEMO.md` is the runbook):
 - `scripts/cost_model.py` reproduces the brief's illustrative economics from stated
   assumptions.
 
+## Rehearsal and fallback demo (Step 11)
+
+```bash
+python scripts/rehearse.py --config config/ollama.toml        # DEMO.md end to end -> demo/rehearsal.md
+python scripts/capture_screens.py --config config/ollama.toml # UI screenshots -> demo/screens/
+```
+
+`rehearse.py` starts the real server and plays every `DEMO.md` step over the WebSocket the way
+the browser does. It uses typed retailer turns, real Kokoro audio and playback events, and
+checks each expected outcome: 9 steps. `capture_screens.py` drives the actual UI in headless
+Chrome or Brave. Together they make the fallback demo in `demo/README.md`.
+
+Neither exercises speech recognition, so neither is a voice result.
+
+The frozen demo configuration is `config/ollama.toml` (see `DEMO.md`).
+
 ## Tests
 
 ```bash
@@ -247,4 +263,5 @@ For the demo itself (`DEMO.md` is the runbook):
 | 8 | FastAPI server + browser UI (WebSocket audio, playback events, stop/barge-in), operator view | Done |
 | 9 | Acceptance suite (CS01–CS19 + safety, three phrasing sets), privacy audits, language matrix | Done (text; laptop voice run pending) |
 | 10 | Laptop run kit (`laptop_run.py`, gates), demo hardening (offline, warm-up, fallback warning, GPU preset, `DEMO.md`), evidence brief, cost model | Done (laptop run itself pending, on the laptop) |
-| 11 | Run on the laptop, freeze the config from its summary, fill the brief's pending rows, rehearse, record a fallback demo | Next |
+| 11 | Frozen config, automated rehearsal (`rehearse.py`, 9 demo steps), fallback screenshots + transcripts (`demo/`), explicit other-shop privacy refusal | Done on the dev Mac; RTX laptop run still pending |
+| 12 | On the RTX laptop: `one_click.sh` with real recordings, listening check, fill the brief's laptop rows, final rehearsal | Next (needs the laptop) |
