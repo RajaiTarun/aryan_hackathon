@@ -278,6 +278,16 @@ It refuses a summary from a machine without an NVIDIA GPU. It claims Hindi voice
 
 The setup path has been checked from a fresh clone of the pushed repository.
 
+## Submission package (Step 13)
+
+| File | What it is |
+|---|---|
+| `MARICO_EVALUATOR_BRIEF_V2.pdf` | The evaluator brief, 5 pages. Regenerate with `python scripts/brief_pdf.py` after `fill_brief.py`. |
+| `demo/fallback_demo.mp4` | A 5½-minute recorded demo: real UI and real agent audio, typed retailer turns. Made with `scripts/record_demo_video.py`. |
+| `demo/README.md`, `demo/screens/`, `demo/rehearsal.md` | The fallback walkthrough and the rehearsal transcripts. |
+| `DEMO.md` | The live demo runbook. |
+| `results/` | Acceptance reports, the language matrix and the laptop summary (once run). |
+
 ## Tests
 
 ```bash
@@ -300,3 +310,4 @@ The setup path has been checked from a fresh clone of the pushed repository.
 | 10 | Laptop run kit (`laptop_run.py`, gates), demo hardening (offline, warm-up, fallback warning, GPU preset, `DEMO.md`), evidence brief, cost model | Done (laptop run itself pending, on the laptop) |
 | 11 | Frozen config, automated rehearsal (`rehearse.py`, 9 demo steps), fallback screenshots + transcripts (`demo/`), explicit other-shop privacy refusal | Done on the dev Mac; RTX laptop run still pending |
 | 12 | Laptop-day tooling (`fill_brief.py`, checklist), fresh-clone setup check | Tooling done; the laptop run, recordings and listening check need the RTX laptop and you |
+| 13 | Submission package: brief PDF (5 pages), recorded fallback demo video, walkthrough | Done; refresh the PDF after the laptop run |

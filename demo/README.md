@@ -1,5 +1,16 @@
 # Fallback demo
 
+**Video:** [fallback_demo.mp4](fallback_demo.mp4) (5½ min, 4 MB). It was recorded from the real
+UI by `scripts/record_demo_video.py`. The sound is the exact agent audio the page received
+(Kokoro), not re-synthesised. The retailer's turns are typed, as the title card says, so the
+video shows the conversation logic and the agent's real voice, but not speech recognition.
+
+It covers four scenes:
+1. an order with a correction and the full read-back;
+2. an out-of-stock alternative;
+3. a language switch and the privacy refusal;
+4. an inbound price question.
+
 Use this walkthrough if the live demo can't run. The screenshots were captured from the real
 UI by `scripts/capture_screens.py`. The full transcripts, with every check, are in
 [rehearsal.md](rehearsal.md) (`scripts/rehearse.py`).
@@ -20,11 +31,12 @@ accuracy or RTX-laptop results.
 | 7 | [07_out_of_stock_alternative.png](screens/07_out_of_stock_alternative.png) | R059 has no Parachute 500 ml: an alternative is offered, but nothing is added without consent. |
 | 8 | [08_inbound_price.png](screens/08_inbound_price.png) | A retailer-initiated call: the price is answered with no sales pitch. |
 
-Regenerate both with the server stopped:
+Regenerate all three with the server stopped:
 
 ```bash
 python scripts/rehearse.py --config config/ollama.toml
 python scripts/capture_screens.py --config config/ollama.toml
+python scripts/record_demo_video.py --config config/ollama.toml   # needs ffmpeg
 ```
 
-The second command needs Chrome, Brave or Chromium.
+The last two need Chrome, Brave, Chromium or Edge.

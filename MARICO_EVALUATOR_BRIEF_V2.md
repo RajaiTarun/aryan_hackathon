@@ -204,7 +204,7 @@ assumes equal answer and conversion rates, and does not establish savings.
 | Statistical policy and explanations | Implemented as in Section 3; explanation fidelity 100% for all retailers, with planted errors caught. |
 | Cross-call recall / inbound | Callbacks, DNC and cross-sell refusals persist; general preference memory not built. Inbound: price, stock and order queries, with no pitch and no stock-update writes. |
 | Billed API spend | ₹0; no cloud API used. |
-| Tests | 404 automated tests, all passing (business rules, conversation, privacy, server protocol, acceptance). |
+| Tests | 407 automated tests, all passing (business rules, conversation, privacy, server protocol, acceptance). |
 
 **Known limitations.**
 - **Voice is unmeasured on the target laptop.** On the dev machine, end-to-end latency is above
