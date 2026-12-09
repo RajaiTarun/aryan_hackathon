@@ -30,7 +30,11 @@ from scripts.rehearse import Server, start_server  # noqa: E402
 BROWSERS = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
             "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
             "/Applications/Chromium.app/Contents/MacOS/Chromium",
-            "google-chrome", "chromium", "chromium-browser", "brave-browser"]
+            "C:/Program Files/Google/Chrome/Application/chrome.exe",
+            "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+            "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+            "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+            "google-chrome", "chromium", "chromium-browser", "brave-browser", "msedge"]
 
 
 def find_browser(explicit: str) -> str:

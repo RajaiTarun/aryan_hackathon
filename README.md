@@ -199,6 +199,17 @@ installed, then does everything in this section on its own:
 It is safe to re-run. On a machine without an NVIDIA GPU it writes `results/dev_machine/`,
 labelled *not the target laptop*.
 
+**One click (Windows):** run this from the repo folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\one_click.ps1
+```
+
+It takes the options `-NoRecord`, `-Speaker NAME` and `-Extra "--skip","tests"`. It does the
+same steps, sets UTF-8 for Devanagari output, and needs `uv` and Ollama for Windows. It has not
+been run on Windows yet (no Windows machine was available), so send the error text if a step
+stops.
+
 Step by step, on the RTX laptop, after the setup above:
 
 ```bash

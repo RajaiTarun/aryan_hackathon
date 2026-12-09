@@ -290,7 +290,9 @@ def start_server(config: Path, text_only: bool, scratch: Path) -> tuple[subproce
            "--fresh", "--runtime-db", str(scratch / "rehearsal.db")]
     cmd += ["--text-only"] if text_only else ["--offline"]
     proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            text=True, env={**os.environ, "PYTHONWARNINGS": "ignore"})
+                            text=True, encoding="utf-8", errors="replace",
+                            env={**os.environ, "PYTHONWARNINGS": "ignore", "PYTHONUTF8": "1",
+                                 "PYTHONIOENCODING": "utf-8"})
     url, lines, deadline = f"http://127.0.0.1:{port}", [], time.time() + 600
     assert proc.stdout is not None
     for line in proc.stdout:

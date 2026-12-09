@@ -216,7 +216,8 @@ def main(argv: list[str] | None = None) -> int:
 
     args.out.mkdir(parents=True, exist_ok=True)
     stem = f"{platform.node().split('.')[0]}-{datetime.now():%Y%m%d-%H%M%S}"
-    (args.out / f"{stem}.json").write_text(json.dumps(report, ensure_ascii=False, indent=1, default=str))
+    (args.out / f"{stem}.json").write_text(json.dumps(report, ensure_ascii=False, indent=1, default=str),
+                                            encoding="utf-8")
     (args.out / f"{stem}.md").write_text(render_md(report), encoding="utf-8")
     print(render_md(report))
     print(f"written {args.out / stem}.json/.md")

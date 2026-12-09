@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -30,6 +31,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
+# Child processes print Devanagari into pipes: force UTF-8 (Windows defaults to a code page).
+CHILD_ENV = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
 SAFE_MACHINE_KEYS = ("platform", "machine", "python", "ram_gb", "cpus", "gpu", "faster-whisper",
                      "ctranslate2", "kokoro", "torch", "torch_cuda")
 
@@ -39,7 +42,7 @@ def run(name: str, cmd: list[str], log: list[dict], timeout: int = 3600) -> str:
     started = time.perf_counter()
     try:
         proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout,
-                              encoding="utf-8", errors="replace")
+                              encoding="utf-8", errors="replace", env=CHILD_ENV)
         out, code = proc.stdout + proc.stderr, proc.returncode
     except subprocess.TimeoutExpired as exc:
         out, code = f"timeout after {timeout}s\n{exc.stdout or ''}", -1

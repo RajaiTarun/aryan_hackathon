@@ -125,7 +125,8 @@ def main(argv: list[str] | None = None) -> int:
               f"(RTF {speech.latency_s / max(speech.audio.duration_s, 0.01):.2f}); "
               f"stt {heard.latency_s:.2f}s\n   said: {speech.spoken_text}\n   heard: {heard.text}")
     report["phrases"] = rows
-    (args.out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
+    (args.out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1),
+                                          encoding="utf-8")
     checklist = ["# Pronunciation check (human listener)", "",
                  "Play each WAV and mark OK / issue. Synthetic round-trip text is NOT evidence of quality.",
                  "", "| File | Language | Text | Brand names OK? | Numbers/prices OK? | Notes |",

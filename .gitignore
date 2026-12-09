@@ -43,3 +43,4 @@ results/voice_calls.jsonl
 results/dev_machine/
 results/ollama.log
 demo/.scratch/
+results/ollama.err.log
